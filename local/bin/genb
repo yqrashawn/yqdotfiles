@@ -1,5 +1,6 @@
 #!/bin/sh
 
+export YQ_BLOG_DEV_MODE="false"
 rm -rf $HOME/blog/build/blog
 
 # create the output directory (and parents):
