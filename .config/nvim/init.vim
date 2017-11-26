@@ -18,10 +18,10 @@ nnoremap <leader><tab> <C-^>
 nnoremap <leader>q :confirm quit<cr>
 nnoremap ^@ /
 nnoremap <C-space> /
-nnoremap <C-k> za
-nnoremap sp %
-imap jk <esc>
-imap kj <esc>
+nnoremap <return> %
+nnoremap <C-m> %
+imap fd <esc>
+imap df <esc>
 cnoremap <C-a> <Home>
 cnoremap <C-e> <End>
 cnoremap <C-b> <Left>
@@ -54,8 +54,6 @@ nnoremap > >>_
 nnoremap < <<_
 
 " cmap
-cmap ;h ~/
-cmap ;1 .*
 cmap <C-g> <C-u><esc>
 cmap <C-a> <home>
 cmap <C-e> <end>
