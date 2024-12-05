@@ -9,7 +9,7 @@
       # "docker"
       "espanso"
       "xbar"
-      "gfxcardstatus"
+      # "gfxcardstatus"
       # "uhk-agent"
       "roam-research"
       # "kitty"
@@ -29,11 +29,11 @@
       "adguard-nightly"
       "stats"
       "zoom"
-      "fleet"
-      "cursor"
+      # "fleet"
+      # "cursor"
       "microsoft-edge-beta"
+      "macwhisper"
       # "gpg-suite-no-mail"
-      # "ngrok"
       # "syncthing"
       # "steam"
       # "android-studio"
@@ -43,6 +43,7 @@
       # "playcover-community"
       # "spectacle"
       # "wechat"
+      "vivid"
     ];
     masApps = { };
   };
