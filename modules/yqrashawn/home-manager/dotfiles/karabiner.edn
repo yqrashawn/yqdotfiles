@@ -19,9 +19,9 @@
              :ros [:right_option :left_shift]}
  :templates
  {:launch
-  "osascript -e 'tell application \"Alfred 5\" to run trigger \"launch%s\" in workflow \"yqrashawn.workflow.launcher\" with argument \"\"'"
+  "osascript -e 'tell application \"Alfred 6\" to run trigger \"launch%s\" in workflow \"yqrashawn.workflow.launcher\" with argument \"\"'"
   :alf
-  "open /Applications/Alfred\\ 5.app && osascript -e 'tell application \"Alfred 5\" to run trigger \"%s\" in workflow \"%s\"'"
+  "open /Applications/Alfred\\ 6.app && osascript -e 'tell application \"Alfred 6\" to run trigger \"%s\" in workflow \"%s\"'"
   :sh
   "PATH=/run/current-system/sw/bin:/opt/homebrew/bin:/usr/local/bin:$PATH %s"
   :yabai
