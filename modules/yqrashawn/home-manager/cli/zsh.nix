@@ -120,8 +120,8 @@ in
   programs.bash.enable = true;
   programs.bash.shellAliases = aliases;
   programs.bash.initExtra = ''
-    # alias cd to zoxide only outside Claude Code sessions
-    [[ -z "$CLAUDECODE" ]] && alias cd=z
+    # alias cd to zoxide only outside Claude Code and zgh sessions (zgh's command guard reads a literal cd)
+    [[ -z "$CLAUDECODE" && -z "$ZGH_SESSION_ID" ]] && alias cd=z
     ${functions}
     # eat
     [ -n "$EAT_SHELL_INTEGRATION_DIR" ] && \
@@ -172,8 +172,8 @@ in
       };
       shellAliases = aliases;
       initContent = ''
-        # alias cd to zoxide only outside Claude Code sessions
-        [[ -z "$CLAUDECODE" ]] && alias cd=z
+        # alias cd to zoxide only outside Claude Code and zgh sessions (zgh's command guard reads a literal cd)
+        [[ -z "$CLAUDECODE" && -z "$ZGH_SESSION_ID" ]] && alias cd=z
 
         # GPG TTY — must use current tty, not a hardcoded path
         export GPG_TTY=$(tty)
