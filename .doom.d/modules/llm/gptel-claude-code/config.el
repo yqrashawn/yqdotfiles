@@ -1,6 +1,7 @@
 ;;; llm/gptel-claude-code/config.el -*- lexical-binding: t; -*-
 
-(load! "gptel-claude-code.el")
+(after! gptel
+  (load! "gptel-claude-code.el"))
 
 (defconst gptel--claude-code-models
   `((haiku

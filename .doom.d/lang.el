@@ -213,6 +213,7 @@ every other `json-parse-buffer' caller (gptel, MCP, jsonrpc) gets plain JSON.")
         (funcall callback)))))
 
 (use-package treesit
+  :defer t
   :init
   (setq! +pair-chars (seq-map 'string-to-char '("(" ")" "<" ">" "{" "}" "[" "]")))
   :config

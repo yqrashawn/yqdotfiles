@@ -4,7 +4,6 @@
 (cl-callf2 delq 'prog-mode global-hl-line-modes)
 (setq! kmacro-ring-max 8
        gc-cons-percentage 0.2
-       garbage-collection-messages t
        use-short-answers t
        max-specpdl-size 10000
        max-lisp-eval-depth 10000
@@ -664,6 +663,7 @@ used in the POST request made to the LanguageTool server."
       (push (list "text" (buffer-substring-no-properties (point-min) (point-max))) arguments))))
 
 (use-package! languagetool
+  :defer t
   ;; :hook ((org-mode markdown-mode rst-mode asciidoc-mode latex-mode LaTeX-mode) . languagetool-server-mode)
   :init
   (setq!
@@ -793,17 +793,6 @@ used in the POST request made to the LanguageTool server."
 ;;          org-ai-default-inject-sys-prompt-for-all-messages nil
 ;;          org-ai-openai-api-token +open-ai-api-key
 ;;          org-ai-default-chat-system-prompt "You are a helpful assistant inside Emacs. Respond concisely."))
-
-(after! frame
-  (add-function
-   :after after-focus-change-function
-   (lambda ()
-     (unless (frame-focus-state)
-       (run-with-timer 3.0 nil
-                       (lambda ()
-                         (unless (frame-focus-state)
-                           (let (garbage-collection-messages)
-                             (garbage-collect)))))))))
 
 (defun rk/get-ffmpeg-device ()
   "Gets the list of devices available to ffmpeg.
@@ -1226,6 +1215,7 @@ Targets `vimmish-fold', `hideshow', `ts-fold' and `outline' folds."
   :commands (expreg-expand))
 
 (use-package! inheritenv
+  :defer t
   :init
   (add-hook! 'doom-first-input-hook
     (defun +setup-inheritenv ()

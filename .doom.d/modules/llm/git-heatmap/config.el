@@ -3,8 +3,6 @@
 
 ;;; Code:
 
-(require 'magit-log)
-
 (defun git-heatmap-rank-files (&optional since-period max-results directory)
   "Rank files in project that contains DIRECTORY by git commit frequency using magit.
 

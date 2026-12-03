@@ -47,14 +47,23 @@
 ;; `load-theme' function. This is the default:
 ;; (setq doom-theme 'doom-one)
 ;; (setq doom-theme 'modus-vivendi)
-(setq doom-theme
-  ;; (if (string-prefix-p "Dark" (shell-command-to-string "defaults read -globalDomain AppleInterfaceStyle"))
-  ;;   'modus-vivendi 'modus-operandi)
-  (if (and
-        (eq system-type 'darwin)
-        (string-prefix-p "Dark"
-          (shell-command-to-string "defaults read -globalDomain AppleInterfaceStyle")))
-    'ef-cherie 'ef-day))
+(defun +system-dark-p ()
+  "Non-nil if macOS is in dark mode.
+Use `ns-system-appearance' when available (NS builds with that patch),
+else fall back to a (slow, blocking) `defaults read' call."
+  (if (boundp 'ns-system-appearance)
+      (eq ns-system-appearance 'dark)
+    (and (eq system-type 'darwin)
+         (string-prefix-p "Dark"
+           (shell-command-to-string "defaults read -globalDomain AppleInterfaceStyle")))))
+
+(setq doom-theme (if (+system-dark-p) 'ef-cherie 'ef-day))
+
+(when (boundp 'ns-system-appearance-change-functions)
+  (add-hook 'ns-system-appearance-change-functions
+            (defun +system-appearance-change-theme-h (appearance)
+              (mapc #'disable-theme custom-enabled-themes)
+              (load-theme (if (eq appearance 'dark) 'ef-cherie 'ef-day) t))))
 
 ;; If you use `org' and don't want your org files in the default location below,
 ;; change `org-directory'. It must be set before org loads!

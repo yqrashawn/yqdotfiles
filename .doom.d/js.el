@@ -164,6 +164,7 @@
   :add-hooks '(+javascript-add-npm-path-h npm-mode))
 
 (use-package! lsp-tailwindcss
+  :after lsp-mode
   :init
   (setq lsp-tailwindcss-add-on-mode t)
   :config
@@ -258,6 +259,7 @@
             (_ (evilnc-comment-or-uncomment-region-internal start end))))))))
 
 (use-package! lsp-biome
+  :after lsp-mode
   :init
   (require 'rx)
   (setq! lsp-biome-active-file-types
