@@ -82,12 +82,12 @@ in
     systemPackages = with pkgs; [
       nix-doc
       # pinned separately: sops >= 3.12 needed for post-quantum age identities.
-      # nixpkgs-sops (26.11) dropped x86_64-darwin, so that host keeps pkgs.sops.
+      # nixpkgs-sops (26.11) dropped x86_64-darwin, so that host uses darwin-intel's sops (3.13.3).
       (
         if stdenv.hostPlatform.isAarch64 then
           inputs.nixpkgs-sops.legacyPackages.${stdenv.hostPlatform.system}.sops
         else
-          sops
+          inputs.darwin-intel.legacyPackages.${stdenv.hostPlatform.system}.sops
       )
     ];
   };
