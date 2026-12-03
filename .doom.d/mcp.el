@@ -87,18 +87,49 @@ Decode before inserting.
 ~/Downloads/mcp.json had already been written, leaving the two files out of
 sync.
 
-`set-file-modes' alone leaves a window: a file that does not yet exist is
-created by the write at 0666 & ~umask -- 644 here -- and the credential is
-written before the mode is narrowed. `with-file-modes' covers creation;
-`set-file-modes' is still needed afterwards because `write-region' preserves
-the mode of a file that already existed."
-  (with-file-modes #o600
-    (with-temp-file file
-      (insert (decode-coding-string
-                (json-serialize object :null-object :null :false-object :json-false)
-                'utf-8))
-      (when pretty (json-pretty-print-buffer))))
-  (set-file-modes file #o600))
+The write goes to a temp file in FILE's directory, created at 600 before any
+content is written, that is then renamed over FILE: FILE ends up 600 whatever
+its old mode, and a reader (Claude Code rereads ~/.claude.json constantly)
+never sees a half-written file."
+  (let ((tmp (with-file-modes #o600
+               (make-temp-file (expand-file-name ".mcp-json-" (file-name-directory file))))))
+    (unwind-protect
+      (progn
+        (with-file-modes #o600
+          (with-temp-file tmp
+            (insert (decode-coding-string
+                      (json-serialize object :null-object :null :false-object :json-false)
+                      'utf-8))
+            (when pretty (json-pretty-print-buffer))))
+        (rename-file tmp file t))
+      (when (file-exists-p tmp) (delete-file tmp)))))
+
+(defun +mcp--update-claude-json (file servers)
+  "Replace the \"mcpServers\" value in FILE with SERVERS; keep the rest as is.
+FILE is parsed with distinct :null/:json-false sentinels and written back
+with the same ones, so `{}', `null' and `false' survive. If FILE cannot be
+parsed (e.g. Claude Code is rewriting it right now), log and leave it alone."
+  (let ((conf (if (file-exists-p file)
+                (condition-case err
+                  (with-temp-buffer
+                    (insert-file-contents file)
+                    (goto-char (point-min))
+                    (json-parse-buffer
+                      :object-type 'plist
+                      :null-object :null
+                      :false-object :json-false))
+                  (error
+                    (message "+mcp: not updating %s, failed to parse it: %S" file err)
+                    'skip))
+                nil)))
+    (if (not (listp conf))
+      (progn
+        (unless (eq conf 'skip)
+          (message "+mcp: not updating %s, top level is not a JSON object" file))
+        nil)
+      (setq conf (plist-put conf :mcpServers servers))
+      (+mcp--write-json file conf t)
+      t)))
 
 (defun +gen-mcp-json-conf ()
   "Generate MCP JSON config from `mcp-hub-servers'.
@@ -157,22 +188,9 @@ NOTE: this REPLACES the whole mcpServers object, so a server added with
     (make-directory (file-name-directory output-file) t)
     ;; Both files carry credentials -- context7's :args has held an API key all
     ;; along, and :token now adds bearer tokens -- so neither may be left world
-    ;; readable. See +mcp--write-json for what that does and does not cover: a
-    ;; file that ALREADY exists at 644 keeps that mode through the write and is
-    ;; only narrowed afterwards.
+    ;; readable. See +mcp--write-json.
     (+mcp--write-json output-file (list :mcpServers servers-plist))
-    (let ((claude-conf
-            (if (file-exists-p claude-json-file)
-              (with-temp-buffer
-                (insert-file-contents claude-json-file)
-                (goto-char (point-min))
-                (json-parse-buffer
-                  :object-type 'plist
-                  :null-object :null
-                  :false-object :json-false))
-              (list :mcpServers nil))))
-      (plist-put claude-conf :mcpServers servers-plist)
-      (+mcp--write-json claude-json-file claude-conf t)
+    (when (+mcp--update-claude-json claude-json-file servers-plist)
       (message "Wrote MCP config to %s and updated %s"
         output-file claude-json-file))))
 
@@ -463,6 +481,9 @@ none of these servers, rather than a void-variable taking mcp.el down.")
   :defer t
   :init
   (setq! mcp-server-lib-http-port 18684
+    ;; Loopback only, and no CORS: see +mcp-server-lib-http-local-only-a.
+    mcp-server-lib-http-host "127.0.0.1"
+    mcp-server-lib-http-cors-enabled nil
     mcp-server-lib-async-timeout 3600
     mcp-server-lib-http-async-timeout 176400)
   ;; Most specific first: the /cwd/ URL and a recorded session cwd both name a
@@ -479,14 +500,91 @@ none of these servers, rather than a void-variable taking mcp.el down.")
           (mcp-server-lib-roots-directory))
         (when (fboundp '++workspace-current-project-root)
           (++workspace-current-project-root)))))
-  (load! "gptel-tools.el")
-  (+gptel-reinit)
 
   ;; (mcp-server-lib-http-stop)
   (comment
     (mcp-server-lib-stop))
-  (unless (and (boundp 'mcp-server-lib--running) mcp-server-lib--running)
-    (mcp-server-lib-start)))
+  ;; Started after init, not during it: this pulls in gptel (and through its
+  ;; config magit etc.), the tool files and every hub server. External agents
+  ;; still get port 18684 without any user action.
+  (defun +mcp-server-lib-start-h ()
+    (+gptel-reinit)
+    (unless (and (boundp 'mcp-server-lib--running) mcp-server-lib--running)
+      (mcp-server-lib-start)))
+  (add-hook 'emacs-startup-hook
+    (defun +mcp-server-lib-schedule-start-h ()
+      (run-with-idle-timer 1 nil #'+mcp-server-lib-start-h))))
+
+(defvar +mcp-hub-manual-servers '("notion" "mobbin" "scout")
+  "`mcp-hub-servers' that `+gptel-reinit' does not start.
+They are OAuth-only with no token configured, so an automatic start just
+fails (401). Start one by hand with `mcp-hub' when needed.")
+
+(defun +gptel-reinit ()
+  "(Re)load gptel-tools.el, restart the MCP servers and reconnect gptel.
+Defined here rather than in gptel-tools.el so that startup can call it
+without loading that file twice."
+  (interactive)
+  (require 'mcp-server-lib)
+  (require 'gptel)
+  (require 'mcp)
+  (require 'mcp-hub)
+  (require 'gptel-integrations)
+  (mcp-hub-close-all-server)
+  (setq mcp-server-lib--tools (make-hash-table :test 'equal))
+  (setq gptel--known-tools nil)
+  (when (mcp--server-running-p "emacs")
+    (mcp-stop-server "emacs"))
+  (when mcp-server-lib--running
+    (mcp-server-lib-http-stop)
+    (mcp-server-lib-stop))
+  (load! "gptel-tools.el")
+  (mcp-server-lib-start)
+  (mcp-server-lib-http-start)
+  ;; Both calls get the list: given nil, `gptel-mcp-connect' starts every
+  ;; server itself, and its callback then waits on the OAuth ones.
+  (let ((servers (cl-loop for (name . _) in mcp-hub-servers
+                   unless (member name +mcp-hub-manual-servers) collect name)))
+    (mcp-hub-start-all-server
+      (lambda ()
+        (gptel-mcp-connect
+          servers (lambda ()
+                    (+gptel-make-my-presets)
+                    (gptel--apply-preset +gptel-default-preset))))
+      servers)))
+
+(after! mcp-server-lib-http
+  (defun +mcp-server-lib-http--refuse (proc status message)
+    "Answer PROC with HTTP STATUS and a JSON-RPC error MESSAGE, no CORS headers."
+    (with-temp-buffer
+      (insert (json-serialize
+                (list :jsonrpc "2.0" :id :null
+                  :error (list :code -32600 :message message))))
+      (httpd-send-header proc "application/json" status)))
+
+  (defadvice! +mcp-server-lib-http-local-only-a (fn proc request &rest args)
+    "Serve only local, non-browser clients.
+The exec_elisp_* tools run code without confirmation, and mcp-server-lib
+has no auth and answers every origin with CORS `*'. Browsers send Origin on
+every cross-origin request and on every POST (so also after DNS
+rebinding), while local agents (Claude Code, cchp, curl) send none: refuse
+any request with an Origin. Also refuse POSTs that are not
+application/json, which a page cannot send without a preflight, and
+OPTIONS, which only browsers use."
+    :around #'mcp-server-lib-http--handle-jsonrpc-request
+    (let ((method (caar request))
+          (ctype (mcp-server-lib-http--header request "Content-Type")))
+      (cond
+        ((mcp-server-lib-http--header request "Origin")
+          (+mcp-server-lib-http--refuse proc 403 "Requests with an Origin header are refused"))
+        ((equal method "OPTIONS")
+          (+mcp-server-lib-http--refuse proc 405 "Method not allowed"))
+        ((and (equal method "POST")
+           (not (and ctype
+                  (string-match-p "\\`application/json[ \t]*\\(;\\|\\'\\)"
+                    (downcase ctype)))))
+          (+mcp-server-lib-http--refuse proc 415 "Content-Type must be application/json"))
+        (t (apply fn proc request args))))))
 
 (use-package! mcp
   :after mcp-server-lib

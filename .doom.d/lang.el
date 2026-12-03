@@ -154,10 +154,15 @@
 
 ;;; lsp booster
 (progn
+  (defvar lsp-booster--in-filter nil
+    "Non-nil while lsp-mode's process filter handles server output.
+Only then does `lsp-booster--advice-json-parse' read and run bytecode;
+every other `json-parse-buffer' caller (gptel, MCP, jsonrpc) gets plain JSON.")
+
   (defun lsp-booster--advice-json-parse (old-fn &rest args)
-    "Try to parse bytecode instead of json."
+    "Try to parse bytecode instead of json, inside lsp-mode's filter only."
     (or
-     (when (equal (following-char) ?#)
+     (when (and lsp-booster--in-filter (equal (following-char) ?#))
        (let ((bytecode (read (current-buffer))))
          (when (byte-code-function-p bytecode)
            (funcall bytecode))))
@@ -169,6 +174,15 @@
                 'json-read)
               :around
               #'lsp-booster--advice-json-parse)
+
+  (defun lsp-booster--advice-filter-function (filter)
+    "Wrap lsp-mode's process FILTER to bind `lsp-booster--in-filter'."
+    (lambda (proc input)
+      (let ((lsp-booster--in-filter t))
+        (funcall filter proc input))))
+
+  (advice-add 'lsp--create-filter-function :filter-return
+              #'lsp-booster--advice-filter-function)
 
   (defun lsp-booster--advice-final-command (old-fn cmd &optional test?)
     "Prepend emacs-lsp-booster command to lsp CMD."
