@@ -89,7 +89,7 @@ See the docstrings of `defalias' and `make-obsolete' for more details."
                      (mapcar (lambda (d)
                                (let ((d (straight--build-dir d)))
                                  (when (file-exists-p d) (list "-L" d))))
-                             (straight--get-dependencies package)))
+                             (straight--flatten (straight-dependencies package))))
             "--batch"
             "--eval"
             ,(prin1-to-string
