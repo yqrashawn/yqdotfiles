@@ -10,7 +10,7 @@ let
   configFile = "${homeDir}/Library/CloudStorage/Dropbox/sync/local-grafana/alloy/config.alloy";
 in
 {
-  launchd.user.agents.alloy = {
+  launchd.user.agents.alloy = lib.mkIf (!config.my.headless) {
     # port at 12345
     serviceConfig = {
       Label = "com.yqrashawn.alloy";

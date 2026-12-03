@@ -2,7 +2,7 @@
 
 let localBin = "${config.user.home}/local/bin";
 in {
-  launchd.user.agents.dark-light = {
+  launchd.user.agents.dark-light = lib.mkIf (!config.my.headless) {
     command =
       "${localBin}/dark-mode-notify ${pkgs.babashka}/bin/bb -f ${localBin}/dark_light_mode_change.clj";
     serviceConfig = {

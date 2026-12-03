@@ -28,7 +28,7 @@ in
       key = email;
       signByDefault = true;
     };
-    extraConfig.github.user = username;
-    extraConfig.core.editor = lib.mkForce "code --wait";
+    settings.github.user = username;
+    settings.core.editor = lib.mkForce "code --wait";
   };
 }

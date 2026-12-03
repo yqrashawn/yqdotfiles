@@ -10,7 +10,7 @@ let
   configFile = "${homeDir}/Library/CloudStorage/Dropbox/sync/local-grafana/tempo/tempo.yaml";
 in
 {
-  launchd.user.agents.tempo = {
+  launchd.user.agents.tempo = lib.mkIf (!config.my.headless) {
     # http api at 3200, otlp grpc at 4320, otlp http at 4321
     serviceConfig = {
       Label = "com.yqrashawn.tempo";

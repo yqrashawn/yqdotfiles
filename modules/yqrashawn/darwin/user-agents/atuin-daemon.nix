@@ -1,11 +1,11 @@
-{ config, lib, pkgs, inputs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   launchd.user.agents.atuin-daemon = {
     serviceConfig = {
       Label = "com.yqrashawn.atuin-daemon";
       ProgramArguments = [
-        "${inputs.atuin.packages.${pkgs.system}.default}/bin/atuin"
+        "${pkgs.atuin}/bin/atuin"
         "daemon"
       ];
       RunAtLoad = true;

@@ -10,7 +10,7 @@ let
   configFile = "${homeDir}/Library/CloudStorage/Dropbox/sync/local-grafana/prometheus.yml";
 in
 {
-  launchd.user.agents.prometheus = {
+  launchd.user.agents.prometheus = lib.mkIf (!config.my.headless) {
     # port at 9090
     serviceConfig = {
       Label = "com.yqrashawn.prometheus";
