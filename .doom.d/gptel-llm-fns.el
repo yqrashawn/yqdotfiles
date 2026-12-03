@@ -57,10 +57,13 @@
       fsm)))
 
 (defun simple-llm-req-sync (prompt &rest args)
-  (await-callback
+  (let ((timeout (or (plist-get args :timeout) 60)))
+   (await-callback
    (lambda (resolve reject)
      (simple-llm-req
       prompt
+      ;; let simple-llm-req abort the in-flight request when the wait times out
+      :timeout timeout
       :backend (plist-get args :backend)
       :model (plist-get args :model)
       :temperature (plist-get args :temperature)
@@ -71,7 +74,8 @@
             (funcall resolve response))
       :error (lambda (error)
                (funcall reject error))))
-   (or (plist-get args :timeout) 60)))
+   ;; the request's own timeout (abort + reject) fires first
+   (+ timeout 1))))
 
 (defun get-gptel-org-title (&optional chat-content on-title on-error)
   (simple-llm-req
@@ -168,10 +172,10 @@ The user's chat will now follow. Generate the title."))
         (list :rst rst :err err)))))
 
 ;;;###autoload
-(defun llm-compress-buffer-conversation (&optional buffer async)
+(defun llm-compress-buffer-conversation (&optional buffer sync)
   "Compress conversation in BUFFER (defaults to current buffer).
-Save compressed output to kill-ring.
-If ASYNC is non-nil, run asynchronously."
+Save compressed output to kill-ring.  Runs asynchronously unless SYNC
+is non-nil (prefix arg), which blocks Emacs until the response or timeout."
   (interactive (list (current-buffer) current-prefix-arg))
   (unless (buffer-live-p buffer)
     (user-error "Buffer %s is not live" buffer))
@@ -203,7 +207,7 @@ Drop:
 - Pleasantries, verbose reasoning, dead ends unless they explain a decision.
 - Long code; keep only names, signatures, or file paths unless a snippet is absolutely essential (<=10 lines)."))
       
-      (if async
+      (if (not sync)
           (simple-llm-req
            (format "%s\n\nConversation to compress:\n%s"
                    compression-prompt

@@ -125,19 +125,19 @@ Each file is opened (if not already) with `find-file-noselect` relative to
    (mapcar 'window-buffer (window-list))))
 
 (defun +doom-file-buffers ()
-  (seq-filter
-   (lambda (b)
-     (when (buffer-live-p b)
-       (with-current-buffer b
+  (let ((gptel-dir (file-truename "~/Dropbox/sync/gptel")))
+    (seq-filter
+     (lambda (b)
+       (when (buffer-live-p b)
          (when-let ((file (buffer-file-name b)))
            (and
-            (not
-             (string-prefix-p
-              (file-truename "~/Dropbox/sync/gptel")
-              (file-truename file)))
+            ;; remote files can't live under the local gptel dir; don't
+            ;; `file-truename' them (opens a TRAMP connection)
+            (or (file-remote-p file)
+                (not (string-prefix-p gptel-dir (file-truename file))))
             (not (string= "not-secret.el"
-                          (file-name-nondirectory file))))))))
-   (doom-buffer-list)))
+                          (file-name-nondirectory file)))))))
+     (doom-buffer-list))))
 
 (defun +visible-buffers-list-buffer ()
   (let ((buf-list (+doom-file-buffers))
@@ -338,14 +338,18 @@ Used to maintain workspace context during async LLM operations.")
 
 (defun ++workspace-current-project-buffers ()
   "Return all file buffers in current workspace whose file belongs to current workspace project root."
-  (let ((project-root (++workspace-current-project-root))
-        (buffers (+doom-file-buffers)))
+  (let* ((project-root (++workspace-current-project-root))
+         (root-truename (if (file-remote-p project-root)
+                           project-root
+                         (file-truename project-root)))
+         (buffers (+doom-file-buffers)))
     (seq-filter
      (lambda (b)
        (and
         (when-let ((file (buffer-file-name b)))
-          (string-prefix-p (file-truename project-root)
-                           (file-truename file)))
+          (if (file-remote-p file)
+              (string-prefix-p project-root file)
+            (string-prefix-p root-truename (file-truename file))))
         (not (with-current-buffer b (derived-mode-p 'text-mode)))))
      buffers)))
 

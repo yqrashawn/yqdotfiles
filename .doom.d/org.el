@@ -85,7 +85,8 @@ insert ~/ normally"
 
 (after! org-roam
   (pushnew! org-default-properties "ROAM_ALIASES" "ROAM_REFS" "CREATED" "ROAM_EXCLUDE")
-  (pushnew! org-roam-file-exclude-regexp (expand-file-name "~/Dropbox/ORG/logseq/"))
+  ;; org-roam matches against paths relative to `org-roam-directory'
+  (pushnew! org-roam-file-exclude-regexp "^logseq/")
   (setq!
    org-roam-protocol-store-links t
    ;; org-roam-dailies-capture-templates
@@ -155,12 +156,19 @@ tasks."
            (insert (org-make-link-string
                     clipboard-url
                     (read-string "title: "
-                                 (with-current-buffer (url-retrieve-synchronously clipboard-url)
-                                   (dom-text (car
-                                              (dom-by-tag (libxml-parse-html-region
-                                                           (point-min)
-                                                           (point-max))
-                                                          'title))))))))
+                                 (when-let ((buf (url-retrieve-synchronously
+                                                  clipboard-url t nil 5)))
+                                   (unwind-protect
+                                       (with-current-buffer buf
+                                         (goto-char (point-min))
+                                         ;; skip the HTTP headers
+                                         (when (re-search-forward "\r?\n\r?\n" nil t)
+                                           (dom-text (car
+                                                      (dom-by-tag (libxml-parse-html-region
+                                                                   (point)
+                                                                   (point-max))
+                                                                  'title)))))
+                                     (kill-buffer buf)))))))
           (t
            (call-interactively 'org-insert-link)))))
 

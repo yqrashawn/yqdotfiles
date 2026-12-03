@@ -40,7 +40,7 @@
    lsp-bash-highlight-parsing-errors t
    lsp-eslint-package-manager "npm"
    lsp-eslint-run "onSave"
-   lsp-eslint-auto-fix-on-save t
+   lsp-eslint-auto-fix-on-save nil
    lsp-semantic-tokens-enable nil
    lsp-completion-show-detail nil
    lsp-completion-show-kind nil
@@ -110,18 +110,16 @@
   :mode
   (("\\.proto" . protobuf-mode)))
 
-(add-hook! '(go-ts-mode-hook
-             typescript-ts-mode-hook
-             tsx-ts-mode-hook
-             jtsx-tsx-mode-hook
-             jtsx-jsx-mode-hook
-             nix-mode-hook)
-           :append #'lsp)
+;; Doom's lang modules (+lsp) already run `lsp!' from the local-vars hook of
+;; go-ts, typescript-ts, tsx-ts, nix-mode, nix-ts-mode.  Only jtsx modes are
+;; not listed there.
+(add-hook! '(jtsx-tsx-mode-local-vars-hook jtsx-jsx-mode-local-vars-hook)
+           :append #'lsp!)
 
 (use-package! treesit-auto
   :hook (doom-first-file . global-treesit-auto-mode)
   :init
-  (setq! treesit-auto-install t)
+  (setq! treesit-auto-install 'prompt)
   :config
   (treesit-auto-add-to-auto-mode-alist 'all)
   ;; treesit-auto rebuilds major-mode-remap-alist on every set-auto-mode-0,

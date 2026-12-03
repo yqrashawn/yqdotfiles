@@ -271,8 +271,9 @@
     (setq-local apheleia-formatter '(biome)))
   (add-hook 'lsp-biome-active-hook #'+lsp-biome-active-hook)
 
-  (add-hook!
-   '(apheleia-post-format-hook)
-   (defun +lsp-biome-apheleia-sort-imports ()
-     (when (-contains? apheleia-formatter 'biome)
-       (lsp-biome-organize-imports)))))
+  ;; Organize imports is no longer run from `apheleia-post-format-hook': it
+  ;; fired after apheleia had saved (leaving the buffer modified), ran even
+  ;; when biome was not the active LSP client, and `-contains?' errors when
+  ;; `apheleia-formatter' is a symbol.  Apheleia stays the only on-save
+  ;; formatter; run `lsp-biome-organize-imports' manually when wanted.
+  )

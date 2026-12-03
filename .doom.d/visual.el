@@ -86,19 +86,32 @@
 
 ;;   (pushnew! elcord-boring-buffers-regexp-list "scratch\\*"))
 
-(use-package! idle-highlight-mode :hook (doom-first-file))
+(use-package! idle-highlight-mode :hook (prog-mode))
 (add-hook! 'doom-first-file-hook #'global-display-fill-column-indicator-mode)
 
 (after! prog-mode
   (when (modulep! :ui ligatures)
-    ;; unprettify when idle for 1 seconds
+    ;; unprettify when idle for 1 seconds: one debounced timer instead of a
+    ;; new timer per command
+    (defvar +prettify-symbols--timer nil)
     (defadvice! +prettify-symbols--post-command-hook (orig-fn)
       :around #'prettify-symbols--post-command-hook
-      (run-with-timer 1 nil
-                      (cmd! (let ((ti (or (current-idle-time) '(0 0 0))))
-                              (when (or (> (nth 1 ti) 0)
-                                        (> (nth 2 ti) 900000))
-                                (funcall orig-fn))))))))
+      (when (timerp +prettify-symbols--timer)
+        (cancel-timer +prettify-symbols--timer))
+      (let ((buf (current-buffer))
+            (win (selected-window)))
+        (setq +prettify-symbols--timer
+              (run-with-timer
+               1 nil
+               (lambda ()
+                 (setq +prettify-symbols--timer nil)
+                 (when (and (buffer-live-p buf) (window-live-p win))
+                   (with-selected-window win
+                     (with-current-buffer buf
+                       (let ((ti (or (current-idle-time) '(0 0 0))))
+                         (when (or (> (nth 1 ti) 0)
+                                   (> (nth 2 ti) 900000))
+                           (funcall orig-fn)))))))))))))
 
 (defun maybe-enable-pixel-scroll-precision-mode ()
   (if (boundp 'pixel-scroll-precision-mode)
@@ -106,10 +119,10 @@
 
 (add-hook! 'doom-first-input-hook 'maybe-enable-pixel-scroll-precision-mode)
 
-(after! prog-mode
-  (font-lock-add-keywords
-   'prog-mode
-   (append `(("\\(\"\\|'\\)0x" (0 (+truncate-0x-hash)))))))
+(add-hook! 'prog-mode-hook
+  (defun +prog-truncate-0x-font-lock-h ()
+    (font-lock-add-keywords
+     nil `(("\\(\"\\|'\\)0x" (0 (+truncate-0x-hash)))))))
 
 (use-package! modus-themes
   :defer t
