@@ -39,6 +39,10 @@ let
 
     OLD=''${PG_OLD_DATA:-${oldDataDir}}
     NEW=''${PG_NEW_DATA:-${dataDir}}
+    # The cluster is built in $TMP and renamed to $NEW only once complete, so
+    # $NEW/PG_VERSION exists only for finished clusters even if this script is
+    # SIGKILLed or the machine dies mid-migration (initdb writes PG_VERSION early).
+    TMP="$NEW.tmp"
     WORK=''${PG_UPGRADE_WORKDIR:-${upgradeWorkDir}}
     export LC_ALL=''${LC_ALL:-en_US.UTF-8}
 
@@ -48,17 +52,18 @@ let
     cleanup() {
       rc=$?
       if [ "$building" = 1 ]; then
-        log "FAILED (exit $rc): removing half-built $NEW so the next start retries; $OLD is untouched"
-        /bin/rm -rf "$NEW"
+        log "FAILED (exit $rc): removing half-built $TMP so the next start retries; $OLD is untouched"
+        /bin/rm -rf "$TMP"
       fi
       exit "$rc"
     }
     trap cleanup EXIT
+    trap 'exit 143' TERM INT HUP
 
     if [ ! -f "$NEW/PG_VERSION" ]; then
       building=1
-      # No PG_VERSION means a previous attempt died half-way.
-      /bin/rm -rf "$NEW"
+      # Leftovers from a previous attempt that died half-way (never renamed to $NEW).
+      /bin/rm -rf "$TMP"
 
       if [ -f "$OLD/PG_VERSION" ]; then
         oldver=$(cat "$OLD/PG_VERSION")
@@ -75,15 +80,15 @@ let
           checksums=--data-checksums
         fi
 
-        log "migrating $OLD (PG 17) -> $NEW (PG 18) with pg_upgrade (copy mode)"
-        ${pg18}/bin/initdb -D "$NEW" -E UTF8 -U "$(id -un)" "$checksums"
+        log "migrating $OLD (PG 17) -> $NEW (PG 18, built in $TMP) with pg_upgrade (copy mode)"
+        ${pg18}/bin/initdb -D "$TMP" -E UTF8 -U "$(id -un)" "$checksums"
 
         /bin/mkdir -p "$WORK"
         cd "$WORK"
         /bin/rm -rf pg_upgrade_output.d
         if ! ${pg18}/bin/pg_upgrade \
             -b ${pg17}/bin -B ${pg18}/bin \
-            -d "$OLD" -D "$NEW" \
+            -d "$OLD" -D "$TMP" \
             -p 50417 -P 50418 \
             -s "''${PG_UPGRADE_SOCKETDIR:-$WORK}" \
             -o "${preload}" -O "${preload}"; then
@@ -94,8 +99,9 @@ let
         log "pg_upgrade succeeded"
       else
         log "no previous cluster, running plain initdb on $NEW"
-        ${pg18}/bin/initdb -D "$NEW" -E UTF8
+        ${pg18}/bin/initdb -D "$TMP" -E UTF8
       fi
+      /bin/mv "$TMP" "$NEW"
       building=0
     fi
 
