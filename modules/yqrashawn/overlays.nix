@@ -6,7 +6,7 @@
   ...
 }:
 let
-  home = "${if pkgs.stdenvNoCC.isDarwin then "/Users" else "/home"}/${config.user.name}";
+  home = "${if pkgs.stdenvNoCC.hostPlatform.isDarwin then "/Users" else "/home"}/${config.user.name}";
   overlays = final: prev: import ../../overlays/default.nix { inherit final prev pkgs; };
 in
 {
@@ -35,13 +35,12 @@ in
           # withNativeCompilation = false;
           withNativeCompilation = true;
           withTreeSitter = true;
-          withJansson = true;
           withMailutils = true;
           withCsrc = true;
         }).overrideAttrs
           (old: {
             name = "emacs30";
-            version = "30.0-${inputs.emacs-custom-src.shortRev}";
+            version = "30.2-${inputs.emacs-custom-src.shortRev}";
             src = inputs.emacs-custom-src;
             patches = old.patches ++ [ ];
             buildInputs = old.buildInputs ++ [ ];
@@ -52,33 +51,6 @@ in
             # texinfo = true;
             # autoreconfHook = true;
           });
-    })
-    # rtk - CLI proxy that reduces LLM token consumption
-    (final: prev: {
-      rtk = prev.stdenv.mkDerivation rec {
-        pname = "rtk";
-        version = "0.34.3";
-        src = prev.fetchurl {
-          url = "https://github.com/rtk-ai/rtk/releases/download/v${version}/rtk-${
-            if prev.stdenv.hostPlatform.isAarch64 then "aarch64" else "x86_64"
-          }-apple-darwin.tar.gz";
-          sha256 =
-            if prev.stdenv.hostPlatform.isAarch64 then
-              "sha256:945f644a77e5da3367142a999c41a4fa448d0a4ae3e61c8a45094b8522dba047"
-            else
-              "sha256:35928229a7fe064016b7cd567e9333278c661221e2a19180d4f1943516a8c1f1";
-        };
-        sourceRoot = ".";
-        dontBuild = true;
-        installPhase = ''
-          install -Dm755 rtk $out/bin/rtk
-        '';
-        meta = with prev.lib; {
-          description = "CLI proxy that reduces LLM token consumption by 60-90% on common dev commands";
-          homepage = "https://github.com/rtk-ai/rtk";
-          platforms = platforms.darwin;
-        };
-      };
     })
     # lightpanda - headless browser for AI agents
     (final: prev: {
@@ -110,37 +82,34 @@ in
         };
       };
     })
-    # buildkite-agent v4 - nixpkgs (incl. master) is still on the 3.13x line and
-    # carries no v4 at all, so the agent comes from the upstream release tarball
-    # rather than an overridden nixpkgs derivation. Overriding the attribute name
-    # itself is deliberate: the launchd module and common.nix systemPackages both
-    # read `pkgs.buildkite-agent`, and they must not diverge from each other.
+    # buildkite-agent v4 on x86_64-darwin only: nixpkgs-26.05-darwin is still on
+    # the 3.x line, while unstable (aarch64 hosts) ships 4.x. Overriding the
+    # attribute name itself is deliberate: the launchd module and common.nix
+    # systemPackages both read `pkgs.buildkite-agent`.
     (final: prev: {
-      buildkite-agent = prev.stdenv.mkDerivation rec {
-        pname = "buildkite-agent";
-        version = "4.0.3";
-        src = prev.fetchurl {
-          url = "https://github.com/buildkite/agent/releases/download/v${version}/buildkite-agent-darwin-${
-            if prev.stdenv.hostPlatform.isAarch64 then "arm64" else "amd64"
-          }-${version}.tar.gz";
-          hash =
-            if prev.stdenv.hostPlatform.isAarch64 then
-              "sha256-zIYSwXcQSgXqSv69GraHe35b0oejDcKzdnrbCnFdMac="
-            else
-              "sha256-LuHIn7pgMyl7FU4G8FgvSBpS9EHWZY7r8sQGxEp49uI=";
-        };
-        sourceRoot = ".";
-        dontBuild = true;
-        installPhase = ''
-          install -Dm755 buildkite-agent $out/bin/buildkite-agent
-        '';
-        meta = with prev.lib; {
-          description = "Buildkite agent - runs CI jobs on self-hosted machines";
-          homepage = "https://github.com/buildkite/agent";
-          platforms = platforms.darwin;
-          mainProgram = "buildkite-agent";
-        };
-      };
+      buildkite-agent =
+        if prev.stdenv.hostPlatform.isAarch64 then
+          prev.buildkite-agent
+        else
+          prev.stdenv.mkDerivation rec {
+            pname = "buildkite-agent";
+            version = "4.0.3";
+            src = prev.fetchurl {
+              url = "https://github.com/buildkite/agent/releases/download/v${version}/buildkite-agent-darwin-amd64-${version}.tar.gz";
+              hash = "sha256-LuHIn7pgMyl7FU4G8FgvSBpS9EHWZY7r8sQGxEp49uI=";
+            };
+            sourceRoot = ".";
+            dontBuild = true;
+            installPhase = ''
+              install -Dm755 buildkite-agent $out/bin/buildkite-agent
+            '';
+            meta = with prev.lib; {
+              description = "Buildkite agent - runs CI jobs on self-hosted machines";
+              homepage = "https://github.com/buildkite/agent";
+              platforms = platforms.darwin;
+              mainProgram = "buildkite-agent";
+            };
+          };
     })
     # loki-mcp: MCP server for Loki
     (final: prev: {
@@ -184,7 +153,10 @@ in
       # expose other channels via overlays
       small = import inputs.small { system = prev.stdenv.hostPlatform.system; };
       darwin-intel = import inputs.darwin-intel { system = prev.stdenv.hostPlatform.system; };
-      masters = import inputs.nixpkgs-master { system = prev.stdenv.hostPlatform.system; };
+      # nixpkgs master dropped x86_64-darwin (26.11); mbpi takes its "masters" from 26.05
+      masters = import (
+        if prev.stdenv.hostPlatform.isx86_64 then inputs.darwin-intel else inputs.nixpkgs-master
+      ) { system = prev.stdenv.hostPlatform.system; };
       # old = import inputs.old { system = prev.system; };
     })
   ];

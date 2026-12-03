@@ -12,7 +12,7 @@
       bold_font = "PragmataPro Mono Liga Bold";
       italic_font = "PragmataPro Mono Liga Italic";
       bold_italic_font = "PragmataPro Mono Liga Bold Italic";
-      # font_size = (if pkgs.stdenvNoCC.isDarwin then 18 else 18);
+      # font_size = (if pkgs.stdenvNoCC.hostPlatform.isDarwin then 18 else 18);
       term = "xterm-256color";
       scrollback_lines = 10000;
       copy_on_select = "yes";

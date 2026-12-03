@@ -11,12 +11,6 @@ let
   masters = with pkgs.masters; [
     gitleaks
     trufflehog
-    clj-kondo
-    zprint
-    cljfmt
-    neil
-    bbin
-    jet
     zsh-fzf-tab
     zsh-forgit
     zsh-f-sy-h
@@ -39,7 +33,7 @@ in
   # user -> users.users.<primary user>
   user = {
     description = "Rashawn Zhang";
-    home = "${if pkgs.stdenvNoCC.isDarwin then "/Users" else "/home"}/${config.user.name}";
+    home = "${if pkgs.stdenvNoCC.hostPlatform.isDarwin then "/Users" else "/home"}/${config.user.name}";
     shell = pkgs.zsh;
   };
 
@@ -177,8 +171,6 @@ in
         sqlfluff
         aspell
         aspellDicts.en
-        aspellDicts.en-computers
-        aspellDicts.en-science
         hunspell
         hunspellDicts.en_US-large
         ccache
@@ -266,21 +258,21 @@ in
         # langs
         tree-sitter
         rustywind
-        nodePackages.js-beautify
-        nodePackages.stylelint
+        js-beautify
+        stylelint
         # nodePackages.expo-cli
         # nodePackages.eslint
-        nodePackages.typescript
-        nodePackages.eslint_d
-        nodePackages.markdownlint-cli2
-        nodePackages.prettier
-        nodePackages.nodemon
-        nodePackages.serve
-        nodePackages.surge
+        typescript
+        eslint_d
+        markdownlint-cli2
+        prettier
+        nodemon
+        serve
+        surge-cli
         # nodePackages.neovim
         # nodePackages.web-ext
-        nodePackages.textlint
-        nodePackages.textlint-rule-write-good
+        textlint
+        textlint-rule-write-good
         # php
         stylua
         # zls
@@ -319,7 +311,6 @@ in
         lightpanda
         buildkite-agent
         rtk
-        inputs.gws.packages.${pkgs.stdenv.hostPlatform.system}.default
         google-cloud-sdk
         watchman
 
@@ -344,6 +335,12 @@ in
       # x86_64-darwin (mbpi) builds mitmproxy from source, and its twisted
       # dependency's test suite times out there
       ++ pkgs.lib.optionals (!pkgs.stdenv.hostPlatform.isx86_64) [ mitmproxy ]
+      # gws follows nixpkgs-unstable, which dropped x86_64-darwin (26.11)
+      ++ pkgs.lib.optionals (!pkgs.stdenv.hostPlatform.isx86_64) [
+        inputs.gws.packages.${pkgs.stdenv.hostPlatform.system}.default
+      ]
+      # graalvm-built clojure tooling is unavailable on x86_64-darwin in nixpkgs 26.05
+      ++ pkgs.lib.optionals (!pkgs.stdenv.hostPlatform.isx86_64) (with pkgs.masters; [ clj-kondo zprint cljfmt neil bbin jet ])
       ++ masters;
     etc = {
       home-manager.source = "${home-manager}";

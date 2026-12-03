@@ -43,7 +43,7 @@
     #   srouce = ./.inputrc;
     #   target = ".inputrc";
     # };
-    raycast = lib.mkIf pkgs.stdenvNoCC.isDarwin {
+    raycast = lib.mkIf pkgs.stdenvNoCC.hostPlatform.isDarwin {
       source = ./raycast;
       target = ".local/bin/raycast";
       recursive = true;
@@ -427,7 +427,7 @@
     ".lsp/config.edn" = {
       source = ./lsp.edn;
     };
-    alacritty = lib.mkIf pkgs.stdenvNoCC.isDarwin {
+    alacritty = lib.mkIf pkgs.stdenvNoCC.hostPlatform.isDarwin {
       source = ./alacritty;
       recursive = true;
     };

@@ -27,12 +27,12 @@ let
   zshProfileExtra = ''
     fpath=($HOME/.zfunc $fpath)
     autoload -Uz $fpath[1]/*
-    ${lib.optionalString pkgs.stdenvNoCC.isLinux "[[ -e /etc/profile ]] && source /etc/profile"}
+    ${lib.optionalString pkgs.stdenvNoCC.hostPlatform.isLinux "[[ -e /etc/profile ]] && source /etc/profile"}
     [[ ! -f ~/Dropbox/sync/sync.zsh ]] || source ~/Dropbox/sync/sync.zsh
     # eval "$(${pkgs.masters.mise}/bin/mise activate zsh)"
   '';
   bashProfileExtra = ''
-    ${lib.optionalString pkgs.stdenvNoCC.isLinux "[[ -e /etc/profile ]] && source /etc/profile"}
+    ${lib.optionalString pkgs.stdenvNoCC.hostPlatform.isLinux "[[ -e /etc/profile ]] && source /etc/profile"}
     if [[ $TERM != "dumb" && -z $INSIDE_EMACS ]]; then
       . ${pkgs.asdf-vm}/etc/profile.d/asdf-prepare.sh
       export JAVA_HOME=$(asdf where java)
@@ -41,7 +41,7 @@ let
     # eval "$(${pkgs.masters.mise}/bin/mise activate bash)"
   '';
   functions = builtins.readFile ./functions.sh;
-  aliases = lib.mkIf pkgs.stdenvNoCC.isDarwin ({
+  aliases = lib.mkIf pkgs.stdenvNoCC.hostPlatform.isDarwin ({
     duct = "clojure -M:duct";
     ductt = "clojure -M:duct:test --test";
     ductr = "clojure -M:duct --nrepl --cider";
@@ -216,7 +216,7 @@ in
         fi
 
         ${functions}
-        ${lib.optionalString pkgs.stdenvNoCC.isDarwin ''
+        ${lib.optionalString pkgs.stdenvNoCC.hostPlatform.isDarwin ''
           # if [[ -d /opt/homebrew ]]; then
           #   eval "$(/opt/homebrew/bin/brew shellenv)"
           # fi
