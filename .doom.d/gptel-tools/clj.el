@@ -1,6 +1,8 @@
 ;;; .nixpkgs/.doom.d/gptel-tools/clj.el -*- lexical-binding: t; -*-
 
-(require 'cider)
+;; No (require 'cider): every clj tool registration below is commented out, and
+;; requiring it here put cider on the MCP startup path. Restore it together
+;; with the tools.
 
 (defvar gptelt-clj-sync-request-timeout 300
   "Timeout in seconds for sync nREPL requests from MCP tools.

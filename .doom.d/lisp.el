@@ -297,19 +297,12 @@ Writes the config to ~/Downloads/mcp.json and replaces \"mcpServers\" in ~/.clau
     (make-directory (file-name-directory output-file) t)
     (with-temp-file output-file
       (insert (json-encode `(("mcpServers" . ,servers-json)))))
-    (let ((claude-conf
-            (if (file-exists-p claude-json-file)
-              (with-temp-buffer
-                (insert-file-contents claude-json-file)
-                (goto-char (point-min))
-                (json-parse-buffer
-                  :object-type 'alist
-                  :array-type 'array
-                  :null-object nil
-                  :false-object :json-false))
-              (list (cons "mcpServers" nil)))))
-      (setf (alist-get "mcpServers" claude-conf nil nil #'string=) servers-json)
-      (with-temp-file claude-json-file
-        (insert (json-encode claude-conf)))
+    ;; Lossless, atomic rewrite of ~/.claude.json: see +mcp--update-claude-json
+    ;; in mcp.el. servers-json has string keys, which json-serialize rejects in
+    ;; an alist, hence the trip through json-encode.
+    (when (+mcp--update-claude-json
+            claude-json-file
+            (and servers-json
+              (json-parse-string (json-encode servers-json) :object-type 'plist)))
       (message "Wrote MCP config to %s and updated %s"
         output-file claude-json-file))))

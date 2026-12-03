@@ -21,29 +21,6 @@
 (comment
   (+gptel-reinit))
 
-(defun +gptel-reinit ()
-  (interactive)
-  (require 'mcp-server-lib)
-  (require 'gptel)
-  (require 'mcp)
-  (require 'mcp-hub)
-  (require 'gptel-integrations)
-  (mcp-hub-close-all-server)
-  (setq mcp-server-lib--tools (make-hash-table :test 'equal))
-  (setq gptel--known-tools nil)
-  (when (mcp--server-running-p "emacs")
-    (mcp-stop-server "emacs"))
-  (when mcp-server-lib--running
-    (mcp-server-lib-http-stop)
-    (mcp-server-lib-stop))
-  (load! "gptel-tools.el")
-  (mcp-server-lib-start)
-  (mcp-server-lib-http-start)
-  (mcp-hub-start-all-server
-    (lambda ()
-      (gptel-mcp-connect
-        nil (lambda ()
-              (+gptel-make-my-presets)
-              (gptel--apply-preset +gptel-default-preset))))))
+;; +gptel-reinit lives in mcp.el.
 
 ;;; End
