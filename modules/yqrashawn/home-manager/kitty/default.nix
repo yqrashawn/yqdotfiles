@@ -1,8 +1,7 @@
 { config, pkgs, ... }: {
   programs.kitty = {
     enable = false;
-    # package = pkgs.kitty;
-    package = pkgs.stable.kitty;
+    package = pkgs.kitty;
     font = {
       name = "PragmataPro Mono Liga Regular";
       size = 20;

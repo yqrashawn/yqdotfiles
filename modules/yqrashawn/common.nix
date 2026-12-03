@@ -1,22 +1,13 @@
 {
   inputs,
+  nixpkgs,
+  home-manager,
   config,
   pkgs,
   emacs,
   ...
 }:
 let
-  own = with pkgs.own; [ ];
-  darwins = with pkgs.darwins; [
-    difftastic
-    streamlink
-    you-get
-    black
-    mpv-unwrapped
-    groff
-    tailscale
-  ];
-  stables = with pkgs.stable; [ ];
   masters = with pkgs.masters; [
     gitleaks
     trufflehog
@@ -71,6 +62,13 @@ in
       [
         doxygen
         aliyun-cli
+        difftastic
+        streamlink
+        you-get
+        black
+        mpv-unwrapped
+        groff
+        tailscale
         lefthook
         git-filter-repo
         eask-cli
@@ -87,9 +85,9 @@ in
         k6
         xcodes
         jsonnet
-        inputs.atuin.packages.${pkgs.system}.default
-        inputs.parinfer-rust.packages.${pkgs.system}.default
-        inputs.rep.packages.${pkgs.system}.default
+        atuin
+        inputs.parinfer-rust.packages.${pkgs.stdenv.hostPlatform.system}.default
+        inputs.rep.packages.${pkgs.stdenv.hostPlatform.system}.default
         # ntfy
         postgresql
         # rtx
@@ -146,10 +144,8 @@ in
         zola
         git-interactive-rebase-tool
         btop
-        hub
         gh
         # fnm
-        doxygen
         gmailctl
         shellcheck
         proselint
@@ -189,10 +185,9 @@ in
         dotenv-linter # failed
         reattach-to-user-namespace
         terminal-notifier
-        enchant2
+        (pkgs.enchant_2 or pkgs.enchant2)
         w3m
         # starship
-        neofetch
         broot # ranger
         # fasd
         # fzf
@@ -241,7 +236,6 @@ in
         nixpkgs-fmt
         nil # lang server for nix
         openssh
-        neofetch
         parallel
         # terraform
         # vagrant
@@ -325,7 +319,7 @@ in
         lightpanda
         buildkite-agent
         rtk
-        inputs.gws.packages.${pkgs.system}.default
+        inputs.gws.packages.${pkgs.stdenv.hostPlatform.system}.default
         google-cloud-sdk
         watchman
 
@@ -342,7 +336,6 @@ in
         # pcre2
         harfbuzz
         librsvg
-        imagemagick
         # openjpeg
 
         # not available
@@ -351,14 +344,10 @@ in
       # x86_64-darwin (mbpi) builds mitmproxy from source, and its twisted
       # dependency's test suite times out there
       ++ pkgs.lib.optionals (!pkgs.stdenv.hostPlatform.isx86_64) [ mitmproxy ]
-      ++ masters
-      ++ stables
-      ++ darwins
-      ++ own;
+      ++ masters;
     etc = {
-      home-manager.source = "${inputs.home-manager}";
-      nixpkgs.source = "${pkgs.path}";
-      stable.source = "${inputs.stable}";
+      home-manager.source = "${home-manager}";
+      nixpkgs.source = "${nixpkgs}";
     };
     # list of acceptable shells in /etc/shells
     shells = with pkgs; [

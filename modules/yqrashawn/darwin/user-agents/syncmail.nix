@@ -1,5 +1,5 @@
 { config, lib, pkgs, ... }: {
-  launchd.user.agents.syncmail = {
+  launchd.user.agents.syncmail = lib.mkIf (!config.my.headless) {
     path = [ config.environment.systemPath ];
     serviceConfig = {
       # Disabled = true;

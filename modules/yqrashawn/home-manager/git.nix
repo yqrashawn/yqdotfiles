@@ -5,7 +5,6 @@
   ...
 }:
 {
-  home.packages = [ pkgs.github-cli ];
   programs.git = {
     enable = true;
     settings = {
@@ -42,14 +41,6 @@
         fix = "commit --amend --no-edit";
         oops = "reset HEAD~1";
         sub = "submodule update --init --recursive";
-      };
-      filter = {
-        lfs = {
-          clean = "git-lfs clean -- %f";
-          smudge = "git-lfs smudge -- %f";
-          process = "git-lfs filter-process";
-          required = true;
-        };
       };
       merge = {
         conflictStyle = "zdiff3";

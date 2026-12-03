@@ -10,7 +10,7 @@ let
   configFile = "${homeDir}/Library/CloudStorage/Dropbox/sync/local-grafana/grafana/grafana.ini";
 in
 {
-  launchd.user.agents.grafana = {
+  launchd.user.agents.grafana = lib.mkIf (!config.my.headless) {
     # port 3021
     # uname/pwd admin/admin
     serviceConfig = {

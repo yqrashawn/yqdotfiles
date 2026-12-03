@@ -19,15 +19,9 @@
   inputs = {
     devshell.url = "github:numtide/devshell";
     flake-utils.url = "github:numtide/flake-utils";
-    nixos-hardware.url = "github:nixos/nixos-hardware";
-    darwin-stable.url = "github:nixos/nixpkgs/nixpkgs-25.05-darwin";
     # The last channel that builds for x86_64-darwin (mbpi); 26.11 dropped it
     darwin-intel.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
-    stable.url = "github:nixos/nixpkgs/nixos-23.05";
-    own.url = "github:yqrashawn/nixpkgs/master";
     nixpkgs-master.url = "github:nixos/nixpkgs/master";
-    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    # nixpkgs.follows = "nixpkgs-unstable";
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     clojure-lsp.url = "github:clojure-lsp/clojure-lsp";
     small.url = "github:nixos/nixpkgs/nixos-unstable-small";
@@ -41,21 +35,9 @@
       url = "github:emacs-mirror/emacs/emacs-30.2";
       flake = false;
     };
-    atuin = {
-      url = "github:atuinsh/atuin/v18.10.0";
-      flake = true;
-    };
     gws = {
       url = "github:googleworkspace/cli";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    comma = {
-      url = "github:nix-community/comma";
-      flake = false;
-    };
-    flake-compat = {
-      url = "github:edolstra/flake-compat";
-      flake = false;
     };
     zed = {
       url = "github:zed-industries/zed";
@@ -69,16 +51,21 @@
       url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # mbpi (x86_64-darwin) is pinned to 26.05, the last release supporting it
+    darwin-intel-darwin = {
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      inputs.nixpkgs.follows = "darwin-intel";
+    };
+    home-manager-intel = {
+      url = "github:nix-community/home-manager/release-26.05";
+      inputs.nixpkgs.follows = "darwin-intel";
+    };
     clojure-deps-edn = {
       url = "github:practicalli/clojure-deps-edn";
       flake = false;
     };
     spacehammer = {
       url = "github:agzam/spacehammer";
-      flake = false;
-    };
-    forgit = {
-      url = "github:wfxr/forgit";
       flake = false;
     };
     zsh-alias-tips = {
@@ -254,13 +241,8 @@
       ...
     }:
     let
-      inherit (darwin.lib) darwinSystem;
-      inherit (home-manager.lib) homeManagerConfiguration;
-      inherit (flake-utils.lib) eachDefaultSystem eachSystem;
+      inherit (flake-utils.lib) eachDefaultSystem;
       inherit (builtins) listToAttrs map;
-
-      isDarwin = system: (builtins.elem system nixpkgs.lib.platforms.darwin);
-      homePrefix = system: if isDarwin system then "/Users" else "/home";
 
       # generate a base darwin configuration with the
       # specified hostname, overlays, and any extraModules applied
@@ -268,7 +250,8 @@
         {
           system,
           nixpkgs ? inputs.nixpkgs,
-          stable ? inputs.stable,
+          darwin ? inputs.darwin,
+          home-manager ? inputs.home-manager,
           baseModules ? [
             home-manager.darwinModules.home-manager
             sops-nix.darwinModules.sops
@@ -276,37 +259,10 @@
           ],
           extraModules ? [ ],
         }:
-        darwinSystem {
+        darwin.lib.darwinSystem {
           inherit system;
           modules = baseModules ++ extraModules;
-          specialArgs = { inherit inputs nixpkgs stable; };
-        };
-
-      # generate a home-manager configuration usable on any unix system
-      # with overlays and any extraModules applied
-      mkHomeConfig =
-        {
-          username,
-          system ? "x86_64-linux",
-          nixpkgs ? inputs.nixpkgs,
-          stable ? inputs.stable,
-          baseModules ? [
-            ./modules/yqrashawn/home-manager
-            {
-              home.sessionVariables = {
-                NIX_PATH = "nixpkgs=${nixpkgs}:stable=${stable}\${NIX_PATH:+:}$NIX_PATH";
-              };
-            }
-          ],
-          extraModules ? [ ],
-        }:
-        homeManagerConfiguration rec {
-          inherit system username;
-          homeDirectory = "${homePrefix system}/${username}";
-          extraSpecialArgs = { inherit inputs nixpkgs stable; };
-          configuration = {
-            imports = baseModules ++ extraModules ++ [ ./modules/yqrashawn/overlays.nix ];
-          };
+          specialArgs = { inherit inputs nixpkgs darwin home-manager; };
         };
     in
     {
@@ -369,6 +325,9 @@
         };
         mbpi = mkDarwinConfig {
           system = "x86_64-darwin";
+          nixpkgs = inputs.darwin-intel;
+          darwin = inputs.darwin-intel-darwin;
+          home-manager = inputs.home-manager-intel;
           extraModules = [
             ./profiles/mbpi.nix
             ./modules/yqrashawn/mbpi.nix
@@ -376,31 +335,6 @@
           ];
         };
       };
-
-      # homeConfigurations = {
-      #   server = mkHomeConfig {
-      #     username = "yqrashawn";
-      #     extraModules = [ ./profiles/home-manager/yqrashawn.nix ];
-      #   };
-      #   darwinServer = mkHomeConfig {
-      #     username = "yqrashawn";
-      #     system = "x86_64-darwin";
-      #     extraModules = [ ./profiles/home-manager/yqrashawn.nix ];
-      #   };
-      #   darwinServerM1 = mkHomeConfig {
-      #     username = "yqrashawn";
-      #     system = "aarch64-darwin";
-      #     extraModules = [ ./profiles/home-manager/yqrashawn.nix ];
-      #   };
-      #   workServer = mkHomeConfig {
-      #     username = "yqrashawn";
-      #     extraModules = [ ./profiles/home-manager/work.nix ];
-      #   };
-      #   vagrant = mkHomeConfig {
-      #     username = "vagrant";
-      #     extraModules = [ ./profiles/home-manager/yqrashawn.nix ];
-      #   };
-      # };
     }
     //
       # add a devShell to this flake
@@ -408,7 +342,7 @@
         system:
         let
           inherit (lib.my) mapModules mapModulesRec mapHosts;
-          lib = inputs.stable.lib.extend (
+          lib = inputs.nixpkgs.lib.extend (
             self: super: {
               my = import ./lib {
                 inherit pkgs inputs;
@@ -417,7 +351,7 @@
             }
           );
 
-          pkgs = import inputs.stable {
+          pkgs = import inputs.nixpkgs {
             inherit system;
             overlays = [ inputs.devshell.overlays.default ];
           };
@@ -437,7 +371,7 @@
           '';
         in
         {
-          devShell = pkgs.devshell.mkShell {
+          devShells.default = pkgs.devshell.mkShell {
             packages = with pkgs; [
               nixfmt
               pyEnv

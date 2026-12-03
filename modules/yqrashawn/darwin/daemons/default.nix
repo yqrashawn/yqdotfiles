@@ -1,1 +1,1 @@
-{ config, lib, pkgs, ... }: { imports = [ ./set-path.nix ./limit-max.nix ]; }
+{ config, lib, pkgs, ... }: { imports = [ ./limit-max.nix ]; }

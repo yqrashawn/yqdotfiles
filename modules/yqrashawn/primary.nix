@@ -10,6 +10,12 @@ in {
       default = { };
     };
 
+    my.headless = mkOption {
+      description = "Headless server: skip desktop/observability launchd user agents";
+      type = types.bool;
+      default = false;
+    };
+
     hm = mkOption {
       type = types.attrs;
       default = { };

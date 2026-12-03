@@ -20,7 +20,7 @@
       ProgramArguments = [
         "/bin/sh"
         "-c"
-        "${pkgs.darwins.tailscale}/bin/tailscaled --no-logs-no-support --tun=userspace-networking --statedir=/Users/${config.user.name}/tailscale --socks5-server=localhost:6156 --outbound-http-proxy-listen=localhost:6157"
+        "${pkgs.tailscale}/bin/tailscaled --no-logs-no-support --tun=userspace-networking --statedir=/Users/${config.user.name}/tailscale --socks5-server=localhost:6156 --outbound-http-proxy-listen=localhost:6157"
       ];
       RunAtLoad = true;
       KeepAlive = true;

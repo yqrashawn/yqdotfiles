@@ -33,9 +33,11 @@
     };
     sysctl = {
       serviceConfig = {
-        Program = "/usr/sbin/sysctl";
-        ProgramArguments =
-          [ "kern.maxfiles=16777216" "kern.maxfilesperproc=16704" ];
+        ProgramArguments = [
+          "/usr/sbin/sysctl"
+          "kern.maxfiles=16777216"
+          "kern.maxfilesperproc=524288"
+        ];
         RunAtLoad = true;
         KeepAlive = false;
         # LaunchOnlyOnce = true;

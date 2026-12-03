@@ -10,7 +10,7 @@ let
   configFile = "${homeDir}/Library/CloudStorage/Dropbox/sync/local-grafana/loki-local-config.yaml";
 in
 {
-  launchd.user.agents.loki = {
+  launchd.user.agents.loki = lib.mkIf (!config.my.headless) {
     serviceConfig = {
       # port 3100
       Label = "com.yqrashawn.loki";

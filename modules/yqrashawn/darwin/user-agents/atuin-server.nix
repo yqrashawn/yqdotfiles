@@ -1,11 +1,11 @@
-{ config, lib, pkgs, inputs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   launchd.user.agents.atuin-server = {
     serviceConfig = {
       Label = "com.yqrashawn.atuin-server";
       ProgramArguments = [
-        "${inputs.atuin.packages.${pkgs.system}.default}/bin/atuin"
+        "${pkgs.atuin}/bin/atuin"
         "server"
         "start"
       ];

@@ -17,7 +17,11 @@ in
     # inputs.nix-openclaw.overlays.default
     (
       final: prev:
-      if prev.stdenv.hostPlatform.isAarch64 then inputs.clojure-lsp.overlays.default final prev else { }
+      # upstream reads `final.system` (deprecated alias that warns)
+      if prev.stdenv.hostPlatform.isAarch64 then
+        inputs.clojure-lsp.overlays.default (final // { system = final.stdenv.hostPlatform.system; }) prev
+      else
+        { }
     )
     inputs.emacs-overlay.overlays.default
     (final: prev: {
@@ -171,17 +175,16 @@ in
     })
     # worktrunk
     (final: prev: {
-      worktrunk = inputs.worktrunk.packages.${prev.system}.default;
+      # upstream flake has no x86_64-darwin output; fall back to nixpkgs there
+      worktrunk =
+        inputs.worktrunk.packages.${prev.stdenv.hostPlatform.system}.default or prev.worktrunk;
     })
     # channels
     (final: prev: {
       # expose other channels via overlays
-      stable = import inputs.stable { system = prev.system; };
-      small = import inputs.small { system = prev.system; };
-      darwins = import inputs.darwin-stable { system = prev.system; };
-      darwin-intel = import inputs.darwin-intel { system = prev.system; };
-      masters = import inputs.nixpkgs-master { system = prev.system; };
-      own = import inputs.own { system = prev.system; };
+      small = import inputs.small { system = prev.stdenv.hostPlatform.system; };
+      darwin-intel = import inputs.darwin-intel { system = prev.stdenv.hostPlatform.system; };
+      masters = import inputs.nixpkgs-master { system = prev.stdenv.hostPlatform.system; };
       # old = import inputs.old { system = prev.system; };
     })
   ];

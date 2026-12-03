@@ -1,29 +1,10 @@
 {
   inputs,
+  darwin,
   config,
   pkgs,
   ...
 }:
-let
-  home = builtins.getEnv "HOME";
-  prefix = "/run/current-system/sw/bin";
-  tmpdir = "/tmp";
-  localconfig = import <localconfig>;
-  xdg_configHome = "${home}/.config";
-  xdg_dataHome = "${home}/.local/share";
-  xdg_cacheHome = "${home}/.cache";
-  iterate = StartInterval: {
-    inherit StartInterval;
-    Nice = 5;
-    LowPriorityIO = true;
-    AbandonProcessGroup = true;
-  };
-  runCommand = command: {
-    inherit command;
-    serviceConfig.RunAtLoad = true;
-    serviceConfig.KeepAlive = true;
-  };
-in
 {
   imports = [
     ./daemons
@@ -37,12 +18,10 @@ in
     ]
     ++ (
       let
-        certDir = "${config.user.home}/.nixpkgs/certs";
+        # repo-relative (pure); certs/ is tracked in git
+        certDir = ../../../certs;
       in
-      if builtins.pathExists certDir then
-        builtins.map (f: "${certDir}/${f}") (builtins.attrNames (builtins.readDir certDir))
-      else
-        [ ]
+      builtins.map (f: "${certDir}/${f}") (builtins.attrNames (builtins.readDir certDir))
     );
 
   # environment setup
@@ -56,7 +35,7 @@ in
     # loginShell = pkgs.zsh;
     # backupFileExtension = "backup";
     etc = {
-      darwin.source = "${inputs.darwin}";
+      darwin.source = "${darwin}";
       profile = {
         source = ./root-profile;
       };
@@ -80,37 +59,19 @@ in
 
     # packages installed in system profile
     systemPackages = with pkgs; [
-      nix-doc
       # pinned separately: sops >= 3.12 needed for post-quantum age identities.
-      # nixpkgs-sops (26.11) dropped x86_64-darwin, so that host uses darwin-intel's sops (3.13.3).
+      # nixpkgs-sops (26.11) dropped x86_64-darwin, so that host keeps pkgs.sops.
       (
         if stdenv.hostPlatform.isAarch64 then
           inputs.nixpkgs-sops.legacyPackages.${stdenv.hostPlatform.system}.sops
         else
-          inputs.darwin-intel.legacyPackages.${stdenv.hostPlatform.system}.sops
+          sops
       )
     ];
   };
 
   nix.enable = true;
   nix.nixPath = [ "darwin=/etc/${config.environment.etc.darwin.target}" ];
-  nix.extraOptions = ''
-    extra-platforms = x86_64-darwin aarch64-darwin
-  '';
-  nix.settings = {
-    substituters = [
-      "https://cache.nixos.org"
-      "https://nix-community.cachix.org"
-    ];
-    trusted-substituters = [
-      "https://cache.nixos.org"
-      "https://nix-community.cachix.org"
-    ];
-    trusted-public-keys = [
-      "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-    ];
-  };
 
   # auto manage nixbld users with nix darwin
   programs.gnupg.agent = {
@@ -122,7 +83,6 @@ in
   programs.man.enable = true;
 
   # Auto upgrade nix package and the daemon service.
-  services.lorri.enable = true;
   # services.yabai = {
   #   enable = true;
   #   enableScriptingAddition = true;
