@@ -6,7 +6,6 @@
     ./fzf.nix
     ./direnv.nix
     ./bat.nix
-    ./mcfly.nix
     ./zoxide.nix
     ./eza.nix
     ./gpg.nix
