@@ -34,3 +34,9 @@ __pycache__/
 
 claude-code-plugins/.cpcache/
 claude-code-plugins/.clj-kondo/.cache/
+
+# encrypted secrets must not be committed (authinfo lives in ~/Dropbox/sync)
+/modules/yqrashawn/home-manager/dotfiles/.authinfo.gpg
+/modules/yqrashawn/home-manager/dotfiles/ssh.gpg
+/modules/yqrashawn/home-manager/dotfiles/.mbsyncrc.gpg
+/modules/yqrashawn/home-manager/dotfiles/.lein/credentials.clj.gpg

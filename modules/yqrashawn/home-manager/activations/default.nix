@@ -53,9 +53,9 @@
       ln -s ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/.tridactylrc ~/.tridactylrc
     fi
 
-    if [ ! -e ~/.authinfo.gpg ] && [ "$cuser" = "yqrashawn" ]; then
+    if { [ ! -e ~/.authinfo.gpg ] || { [ -L ~/.authinfo.gpg ] && [ "$(readlink ~/.authinfo.gpg)" != "$HOME/Dropbox/sync/.authinfo.gpg" ]; }; } && [ "$cuser" = "yqrashawn" ]; then
       rm -rf ~/.authinfo.gpg || true
-      ln -s ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/.authinfo.gpg ~/.authinfo.gpg
+      ln -s ~/Dropbox/sync/.authinfo.gpg ~/.authinfo.gpg
     fi
 
     if [ ! -e ~/.spacehammer ]; then
