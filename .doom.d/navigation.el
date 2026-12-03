@@ -277,7 +277,7 @@ See `dwim-shell-command-execute-script' for all other params."
 (defun +doom-project-ignored-p (project-root)
   (if (file-in-directory-p project-root doom-local-dir)
       (not (string-match-p
-            "(gitleaks\\.el\\|treesit-chunking\\|fd-dired)/$"
+            "\\(gitleaks\\.el\\|treesit-chunking\\|fd-dired\\)/$"
             project-root))
     (doom-project-ignored-p project-root)))
 

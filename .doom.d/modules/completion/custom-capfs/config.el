@@ -89,7 +89,8 @@ Wraps candidates with =...= if current buffer is org-mode."
                                               (nthcdr 2 parts) "/")
                                  (car (last parts)))))
                          (or (s-contains? input s)
-                             (< (hotfuzz--cost input relpath) 10000)))))
+                             (and (fboundp 'hotfuzz--cost)
+                                  (< (hotfuzz--cost input relpath) 10000))))))
                    files)
                 files)))
         (list beg end
@@ -97,7 +98,7 @@ Wraps candidates with =...= if current buffer is org-mode."
                      (mapcar (lambda (s) (concat "=" s "=")) filtered))
                     ((eq major-mode 'agent-shell-mode)
                      (mapcar (lambda (s) (concat "`" s "`")) filtered))
-                    filtered)
+                    (t filtered))
               :exclusive 'no
               :annotation-function (lambda (s) " BufferFile")
               :company-kind (lambda (_) 'file)
@@ -120,7 +121,8 @@ Wraps candidates with =...= if current buffer is org-mode."
                            (cl-remove-if-not
                             (lambda (s)
                               (and s (or (s-contains? input s)
-                                         (< (hotfuzz--cost input s) 10000))))
+                                         (and (fboundp 'hotfuzz--cost)
+                                              (< (hotfuzz--cost input s) 10000)))))
                             names)
                          names)))
         (list beg end

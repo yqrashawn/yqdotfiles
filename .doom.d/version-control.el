@@ -74,10 +74,10 @@
                "renormalize"
                "no-renormalize"
                "no-renames"
-               "diff-algorithim=patience"
-               "diff-algorithim=minimal"
-               "diff-algorithim=histogram"
-               "diff-algorithim=myers"))
+               "diff-algorithm=patience"
+               "diff-algorithm=minimal"
+               "diff-algorithm=histogram"
+               "diff-algorithm=myers"))
   (transient-append-suffix 'magit-rebase "-s" '("-X" magit-merge:--strategy-option))
   (magit-add-section-hook 'magit-status-sections-hook
                           'magit-insert-modules-overview

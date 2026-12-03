@@ -89,7 +89,8 @@
   :defer t
   :diminish lispy " ʪ"
   :init
-  (add-hook! +lispy-modes #'lispy-mode)
+  (dolist (mode +lispy-modes)
+    (add-hook (intern (format "%s-hook" mode)) #'lispy-mode))
   :config
   (defun +cider-pprint-eval-last-sexp-and-insert ()
     "Evaluate the last sexp and insert result as comment.
@@ -281,7 +282,7 @@ If INSERT-BEFORE is non-nil, insert before the form, otherwise afterwards."
                  ((cider-maybe-intern type))))
           (repls (delete-dups (seq-mapcat #'cdr (or (sesman-current-sessions 'CIDER)
                                                     (when ensure
-                                                      (user-error "No linked %s sessions" system)))))))
+                                                      (user-error "No linked %s sessions" type)))))))
       (or (seq-filter (lambda (b)
                         (and (cider--match-repl-type type b)
                              (not (equal b (get-buffer "*babashka-repl*")))))
@@ -313,7 +314,10 @@ creates a new one. Don't unnecessarily bother the user."
           (goto-char (point-min))
           (end-of-line)
           (re-search-forward "^#![^\n]*/bb" nil t))
-        (funcall-interactively #'corgi/cider-jack-in-babashka (doom-project-root))
+        (if (plist-get params :project-type)
+            (funcall-interactively orig-fn params)
+          (funcall-interactively orig-fn (list :project-type 'babashka
+                                               :project-dir (doom-project-root))))
       (funcall-interactively orig-fn params)))
 
   (require 'cider-eval-sexp-fu)
@@ -650,7 +654,6 @@ creates a new one. Don't unnecessarily bother the user."
         (setq tmp-val (gptel--json-read-string (read shadow-info)))
       (user-error "can't get shadow-cljs info"))
 
-    (format! "%d %s %s")
     (setq tmp-val
           (-> tmp-val
               (plist-get :builds)
@@ -665,7 +668,7 @@ creates a new one. Don't unnecessarily bother the user."
                               (let ((href (plist-get runtime :window.location.href))
                                     (extra (plist-get runtime :extra-data))
                                     (id (plist-get runtime :runtime-id)))
-                                `(,(format! "%d ▇ %s ▇ %s" id href extra) . ,id)))
+                                `(,(format "%d ▇ %s ▇ %s" id href extra) . ,id)))
                             tmp-val)))
 
     (unless (numberp (string-match "▇" tmp-val))

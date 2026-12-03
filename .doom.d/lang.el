@@ -20,7 +20,7 @@
           '("\\.swcrc\\'" . json-mode)
           '("\\.babelrc\\'" . json-mode))
 (use-package! crontab-mode :defer t)
-(use-package! jsonnet-mode :mode "\.jsonnet\'")
+(use-package! jsonnet-mode :mode "\\.jsonnet\\'")
 
 (setq! lsp-use-plists t
        lsp-auto-guess-root nil
@@ -143,12 +143,12 @@
   (advice-add 'treesit-install-language-grammar
               :after #'+treesit-auto-reset-remap-cache-a))
 
-(after! js-json-mode
+(after! js
   (set-formatter! 'prettier-json
     (alist-get 'prettier-json apheleia-formatters)
     :modes '(js-json-mode json-mode json-ts-mode jsonnet-mode)))
 
-(after! sql-mode
+(after! sql
   (set-formatter! 'pg-fluff
     '("sqlfluff" "fix" "--nocolor" "--dialect" "postgres" "--force" "-")
     :modes '(sql-mode)))

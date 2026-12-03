@@ -30,7 +30,7 @@
 (after! npm-mode
   (defadvice! +npm-mode--exec-process (orig-fn cmd &optional comint)
     :around #'npm-mode--exec-process
-    (apply orig-fn (s-replace-all '(("npm" . "yarn")) cmd comint))))
+    (funcall orig-fn (replace-regexp-in-string "\\`npm\\b" "yarn" cmd) comint)))
 
 (when (boundp '+ligatures-extra-alist)
   (dolist (mode '(rjsx-mode
@@ -265,11 +265,9 @@
                            "json" "jsonc" "css")
                    eos)))
   :config
-  (setq-hook!
-      '(lsp-biome-active-hook)
-    lsp-biome-active-hook
-    (defun +lsp-biome-active-hook ()
-      (setq-local apheleia-formatter '(biome))))
+  (defun +lsp-biome-active-hook ()
+    (setq-local apheleia-formatter '(biome)))
+  (add-hook 'lsp-biome-active-hook #'+lsp-biome-active-hook)
 
   (add-hook!
    '(apheleia-post-format-hook)

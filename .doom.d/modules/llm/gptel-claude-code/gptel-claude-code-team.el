@@ -63,7 +63,7 @@ SESSION-ID is the session ID from the init message.
 Returns an absolute path to the subagents directory."
   (let* ((trimmed (directory-file-name cwd)) ; strip trailing /
          ;; NOTE: this might be a claude code bug, we might need to change this if they fixed it
-         (slug (replace-regexp-in-string "[/.]" "-" trimmed)))
+         (slug (replace-regexp-in-string "[^[:alnum:]]" "-" trimmed)))
     (expand-file-name
      (concat session-id "/subagents/")
      (expand-file-name slug "~/.claude/projects/"))))
