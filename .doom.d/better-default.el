@@ -216,16 +216,15 @@
 
 (use-package! thing-edit :defer t)
 
-(use-package! wucuo
-  :defer t
-  :hook (prod-mode . wucuo-start))
-
-(defadvice! +kill-buffer (orig arg)
-  #'kill-buffer
-  (when (or (memq major-mode '(jest-mode comint-mode))
-            (derived-mode-p 'comint-mode))
-    (ignore-errors (comint-interrupt-subjob)))
-  (apply orig arg))
+(defadvice! +kill-buffer (orig &optional buffer-or-name)
+  :around #'kill-buffer
+  (let ((buf (get-buffer (or buffer-or-name (current-buffer)))))
+    (when (buffer-live-p buf)
+      (with-current-buffer buf
+        (when (or (memq major-mode '(jest-mode comint-mode))
+                  (derived-mode-p 'comint-mode))
+          (ignore-errors (comint-interrupt-subjob))))))
+  (funcall orig buffer-or-name))
 
 ;; these fns are used for impl things that triggerd or passed under double C-g/ESC
 (defun +doom/escape-just-called-cancel ()
@@ -1238,7 +1237,7 @@ Targets `vimmish-fold', `hideshow', `ts-fold' and `outline' folds."
       (inheritenv-add-advice #'process-lines)
       (inheritenv-add-advice #'make-comint)
       (inheritenv-add-advice #'make-comint-in-buffer)
-      (inheritenv-add-advice #'comile)
+      (inheritenv-add-advice #'compile)
       (inheritenv-add-advice #'async-shell-command)
       (inheritenv-add-advice #'call-process)
       (inheritenv-add-advice #'detached-shell-command)

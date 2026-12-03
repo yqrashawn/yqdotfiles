@@ -1274,6 +1274,7 @@ With prefix ARG 2 (C-u 2), insert path wrapped in equal signs at point. "
 
 ;;; org-mode auto-wrap pasted paths/URLs with = (verbatim)
 
+;;;###autoload
 (defun +org--text-looks-like-path-or-url-p (text)
   "Return non-nil if TEXT looks like a file path or URL."
   (and (stringp text)
@@ -1287,6 +1288,7 @@ With prefix ARG 2 (C-u 2), insert path wrapped in equal signs at point. "
           (string-match-p "\\`~/" trimmed)
           (string-match-p "\\`\\.\\{1,2\\}/" trimmed)))))
 
+;;;###autoload
 (defun +org--wrap-pasted-verbatim (beg end)
   "Wrap region BEG..END with = if it looks like a path/URL in org-mode.
 Only wraps if not already wrapped and not inside a src block."

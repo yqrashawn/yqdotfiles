@@ -183,6 +183,7 @@ Instead keep them, with a newline after each comment."
     (cond
       ((and (not (evil-symex-state-p)) lispy-mode)
         (symex-mode-interface))
+      (t (funcall orig))
       ;; ((and (not (evil-symex-state-p)) (not lispy-mode))
       ;;  (call-interactively #'combobulate))
       ))
