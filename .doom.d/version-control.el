@@ -1,6 +1,7 @@
 ;;; version-control.el -*- lexical-binding: t; -*-
 
 (setq! vc-handled-backends '(Git))
+(add-hook! 'doom-first-file-hook #'magit-wip-mode)
 
 (el-patch-feature magit-apply)
 
@@ -53,7 +54,6 @@
    magit-published-branches
    '("origin/master" "origin/main" "origin/dev" "origin/develop" "origin/mainnet" "origin/sepolia")
    magit-clone-set-remote.pushDefault t)
-  (magit-wip-mode 1)
   (after! forge
     (load! "forgeghp.el")
     (forgeghp-setup))
