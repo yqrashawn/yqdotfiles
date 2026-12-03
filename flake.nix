@@ -31,6 +31,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     clojure-lsp.url = "github:clojure-lsp/clojure-lsp";
     small.url = "github:nixos/nixpkgs/nixos-unstable-small";
+    nixpkgs-sops.url = "github:NixOS/nixpkgs/478c8314389ef60a6286b825d8ab363ab62f73bd";
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
