@@ -62,6 +62,7 @@ else fall back to a (slow, blocking) `defaults read' call."
 (when (boundp 'ns-system-appearance-change-functions)
   (add-hook 'ns-system-appearance-change-functions
             (defun +system-appearance-change-theme-h (appearance)
+              (mapc #'disable-theme custom-enabled-themes)
               (load-theme (if (eq appearance 'dark) 'ef-cherie 'ef-day) t))))
 
 ;; If you use `org' and don't want your org files in the default location below,
