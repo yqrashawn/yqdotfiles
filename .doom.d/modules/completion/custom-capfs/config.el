@@ -74,13 +74,15 @@ On-demand (called at capf time) instead of a repeating timer."
   "Alist of (KEY TIME . VALUE) for short-lived buffer-list caches.")
 
 (defun +custom-capf--cached (key fn)
-  "Return FN's result, cached under KEY for a short TTL.
+  "Return FN's result, cached under KEY (per workspace) for a short TTL.
 Avoids walking `doom-buffer-list' on every completion call."
-  (let ((hit (assq key +custom-capf--list-cache)))
+  (let* ((key (cons key (and (fboundp '+workspace-current-name)
+                             (+workspace-current-name))))
+         (hit (assoc key +custom-capf--list-cache)))
     (if (and hit (< (- (float-time) (cadr hit)) 2))
         (cddr hit)
       (let ((val (funcall fn)))
-        (setf (alist-get key +custom-capf--list-cache)
+        (setf (alist-get key +custom-capf--list-cache nil nil #'equal)
               (cons (float-time) val))
         val))))
 

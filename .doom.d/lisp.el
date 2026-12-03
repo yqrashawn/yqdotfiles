@@ -23,12 +23,14 @@
     (if (not (and lispy-mode (evil-insert-state-p)))
         ;; evil resets the cursor on state change; forget what we applied
         (setq +lispy--last-cursor-state :unset)
-      (let ((state (if (or (lispy-right-p) (lispy-left-p) (region-active-p))
-                       'error 'default)))
-        (unless (eq state +lispy--last-cursor-state)
+      (let ((state (cons (current-buffer)
+                         (if (or (lispy-right-p) (lispy-left-p) (region-active-p))
+                             'error 'default))))
+        ;; also reapply when the buffer changed (evil may have reset the colour)
+        (unless (equal state +lispy--last-cursor-state)
           (setq +lispy--last-cursor-state state)
           (setq-local cursor-type '(bar . 3))
-          (evil-set-cursor-color (face-foreground state))))))
+          (evil-set-cursor-color (face-foreground (cdr state)))))))
 
   (add-hook! 'lispy-mode-hook
     (defun +lispy-setup-cursor-style-h ()

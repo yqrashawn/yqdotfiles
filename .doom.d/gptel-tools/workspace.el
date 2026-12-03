@@ -265,7 +265,8 @@
                              (rel-path (concat (file-relative-name full-path root-dir)
                                                (when is-dir "/"))))
                         (unless (gptelt--should-exclude-path rel-path
-                                                             '("\\.git/" "node_modules/" "\\.next/" "dist/" "build/"))
+                                                             '("\\(?:\\`\\|/\\)\\.git/" "\\(?:\\`\\|/\\)node_modules/" "\\(?:\\`\\|/\\)\\.next/"
+                                                               "\\(?:\\`\\|/\\)dist/" "\\(?:\\`\\|/\\)build/"))
                           (if is-dir
                               (count-files full-path (1+ depth))
                             (when (and (< visited max-entries) (string-match "\\.\\([a-zA-Z0-9]+\\)$" name))
