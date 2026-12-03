@@ -88,7 +88,7 @@
     fi
     if [ -e ~/Dropbox/sync/personal_dictionaries/en_US.dic ] && [ ! -e ~/.config/enchant/en_US.dic ]; then
         echo 'link enchant/hunspell dictionaries'
-        ln -sfn ~/Dropbox/sync/personal_dictionaries ~/.config/enchant
+        link_safe ~/Dropbox/sync/personal_dictionaries ~/.config/enchant
     fi
     if [ ! -e ~/.config/aerospace/aerospace.toml ]; then
         echo 'link aerospace.toml'
