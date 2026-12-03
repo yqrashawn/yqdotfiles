@@ -1,7 +1,7 @@
 ;;; org.el -*- lexical-binding: t; -*-
 
 ;; fix orgit problem
-(require 'ol)
+(after! org (require 'ol))
 (setq! org-journal-file-format "%Y-%m-%d-%a.org"
        org-noter-notes-search-path (expand-file-name "~/Dropbox/ORG/notes")
        org-roam-directory (expand-file-name "~/Dropbox/ORG")

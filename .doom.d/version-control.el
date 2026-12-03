@@ -1,7 +1,6 @@
 ;;; version-control.el -*- lexical-binding: t; -*-
 
 (setq! vc-handled-backends '(Git))
-(add-hook! 'doom-first-file-hook #'magit-wip-mode #'magit-auto-revert-mode)
 
 (el-patch-feature magit-apply)
 
@@ -54,8 +53,10 @@
    magit-published-branches
    '("origin/master" "origin/main" "origin/dev" "origin/develop" "origin/mainnet" "origin/sepolia")
    magit-clone-set-remote.pushDefault t)
-  (load! "forgeghp.el")
-  (forgeghp-setup)
+  (magit-wip-mode 1)
+  (after! forge
+    (load! "forgeghp.el")
+    (forgeghp-setup))
   (pushnew! magit-no-confirm 'stage-all-changes)
   (add-hook! 'magit-process-mode-hook #'++doom-apply-ansi-color-to-compilation-buffer-h)
   (transient-define-argument magit-merge:--strategy-option ()
@@ -222,9 +223,6 @@ ORIG, STATUS, MODES, RENAME, HEADER, BINARY and LONG-STATUS are arguments of the
    topic-id
    nil
    +forge-current-topic-store))
-
-(after! magit
-  (require 'forge))
 
 (after! forge
   (magit-add-section-hook

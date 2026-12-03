@@ -200,6 +200,7 @@
         (funcall callback)))))
 
 (use-package treesit
+  :defer t
   :init
   (setq! +pair-chars (seq-map 'string-to-char '("(" ")" "<" ">" "{" "}" "[" "]")))
   :config

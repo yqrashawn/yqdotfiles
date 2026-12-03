@@ -164,7 +164,6 @@
 (use-package! pabbrev
   :hook (doom-first-file . global-pabbrev-mode)
   :init
-  (require 'cape)
   (setq!
    pabbrev-use-built-in-completion nil
    pabbrev-scavenge-some-chunk-size 200
