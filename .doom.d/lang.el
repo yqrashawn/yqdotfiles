@@ -145,7 +145,6 @@
 
 (after! js
   (set-formatter! 'prettier-json
-    (alist-get 'prettier-json apheleia-formatters)
     :modes '(js-json-mode json-mode json-ts-mode jsonnet-mode)))
 
 (after! sql
