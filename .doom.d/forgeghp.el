@@ -475,23 +475,19 @@ Add this to your config:
   (add-hook 'forge-pullreq-headers-hook #'forgeghp-insert-project-metadata t)
   
   ;; Advise forge--insert-topic to add inline badges in magit-status
-  (advice-add 'forge--insert-topic :after #'forgeghp--insert-topic-inline-advice))
+  (advice-add 'forge--insert-topic :around #'forgeghp--insert-topic-inline-advice))
 
-(defun forgeghp--insert-topic-inline-advice (topic &optional _width)
-  "Advice function to insert project badges inline after labels.
-This is called after `forge--insert-topic' completes."
-  (when (forgeghp-repo-linked-p)
-    (save-excursion
-      ;; Move back to find where we just inserted the topic
-      ;; We're at the end of the line after labels, before \n
-      (beginning-of-line)
-      (when (re-search-forward (regexp-quote (oref topic slug)) (line-end-position) t)
-        ;; Now we're after the slug, labels should be after this
-        ;; Look for the end of labels (before newline)
-        (goto-char (line-end-position))
-        ;; Back up before the newline to insert badges
-        (backward-char 1)
-        (forgeghp--insert-topic-project-fields topic t)))))
+(defun forgeghp--insert-topic-inline-advice (orig topic &optional width)
+  "Around advice for `forge--insert-topic' adding project badges inline.
+The badges are inserted at the end of the topic's own line, i.e. right
+after the labels that ORIG inserted before its trailing newline."
+  (let ((start (point)))
+    (prog1 (funcall orig topic width)
+      (when (forgeghp-repo-linked-p)
+        (save-excursion
+          (goto-char start)
+          (end-of-line)
+          (forgeghp--insert-topic-project-fields topic t))))))
 
 (provide 'forgeghp)
 ;;; forgeghp.el ends here

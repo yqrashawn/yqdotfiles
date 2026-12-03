@@ -204,7 +204,7 @@ See the docstrings of `defalias' and `make-obsolete' for more details."
        editorconfig           ; let someone else argue about tabs vs spaces
        ;;ein               ; tame Jupyter notebooks with emacs
        (eval +overlay)                     ; run code, run (also, repls)
-       (lookup +dectionary +docsets)       ; navigate your code and its documentation
+       (lookup +dictionary +docsets)       ; navigate your code and its documentation
        llm                         ; when I said you needed friends, I didn't mean...
        lsp
        (magit +forge)       ; a git porcelain for Emacs

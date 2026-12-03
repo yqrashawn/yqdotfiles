@@ -73,7 +73,7 @@
  [remap split-window-right] #'evil-window-vsplit
  [remap xterm-paste] #'yank
  [remap eval-last-sexp] #'pp-eval-last-sexp
- [eval-expression] #'pp-eval-expression
+ [remap eval-expression] #'pp-eval-expression
  [remap async-shell-command] #'detached-shell-command
  [remap compile] #'detached-compile
  [remap recompile] #'detached-compile-recompile
@@ -116,7 +116,7 @@
   :desc "Indent" "j=" #'yq/indent-region-or-buffer
   ;; :desc "Tab buffer" "TAB" (cmd! () (switch-to-nth-buffer 1))
   ;; :desc "Tramp" "fT" #'counsel-tramp
-  :desc "Git stage hunk" "gg" #'git-gutter:stage-hunk
+  :desc "Git stage hunk" "gg" #'diff-hl-stage-current-hunk
   :desc "Magit status" "gs" #'magit-status
   :desc "Magit status here" "gS" #'magit-status-here
   :desc "Smerge mode" "gd" #'hydra-smerge/body
@@ -304,12 +304,11 @@
   :g "5" (general-simulate-key "M-5")
   :g "6" (general-simulate-key "M-6")
   :g "7" (general-simulate-key "M-7")
-  :g "8" (general-simulate-key "M-9")
+  :g "8" (general-simulate-key "M-8")
   :g "9" (general-simulate-key "M-9")
   :g "0" (general-simulate-key "M-0"))
  (:map ctl-x-at-8-map
-  :g "[" #'goto-last-change
-  :g "" #'goto-last-change-reverse)
+  :g "[" #'goto-last-change)
  (:map ctl-x-8-map
        "w" 'ctl-x-8-w-map
        "@" 'ctl-x-at-8-map)
@@ -888,7 +887,7 @@
          (:map agent-shell-mode-map
           :g "C-r" #'agent-shell-search-history
           :g "C-p" #'agent-shell-previous-input
-          :g "C-p" #'agent-shell-next-input))
+          :g "C-n" #'agent-shell-next-input))
  (:after copilot-chat
          (:map copilot-chat-prompt-mode-map
           :g "C-3" (cmd! ()

@@ -229,8 +229,8 @@ tasks."
     (forward-line 7)
     (let ((bound (line-end-position)))
       (goto-char (point-min))
-      (if (re-search-forward "^\\*\\s.*" bound t)
+      (if (re-search-forward "^\\*\\s-+.*" bound t)
           (replace-match
-           (format "* %s\n" title))
+           (format "* %s" title) t t)
         (goto-char (point-min))
         (insert (format "* %s\n" title))))))

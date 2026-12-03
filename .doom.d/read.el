@@ -80,7 +80,7 @@
   ;; update feed counts on elfeed-quit
   (advice-add 'elfeed-search-quit-window :after #'elfeed-dashboard-update-links))
 
-(cl-defun elfeed-make-tagger
+(cl-defun +elfeed-make-tagger
     (&key feed-title feed-url entry-title entry-link after before
           add remove callback)
   "Create a function that adds or removes tags on matching entries.
@@ -94,13 +94,13 @@ REMOVE.
 
 Examples,
 
-  (elfeed-make-tagger :feed-url \"youtube\\\\.com\"
+  (+elfeed-make-tagger :feed-url \"youtube\\\\.com\"
                       :add '(video youtube))
 
-  (elfeed-make-tagger :before \"1 week ago\"
+  (+elfeed-make-tagger :before \"1 week ago\"
                       :remove 'unread)
 
-  (elfeed-make-tagger :feed-url \"example\\\\.com\"
+  (+elfeed-make-tagger :feed-url \"example\\\\.com\"
                       :entry-title '(not \"something interesting\")
                       :add 'junk)
 
