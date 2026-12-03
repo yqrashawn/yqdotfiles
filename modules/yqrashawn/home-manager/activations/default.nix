@@ -10,31 +10,39 @@
     export PATH=/run/current-system/sw/bin:$PATH
     cuser="$(id -un)"
 
+    # Secondary links in a block whose `[ ! -e ]` guard covers only the first
+    # path: replace a symlink (incl. dangling) but never a real file/dir.
+    link_safe() {
+        if [ -L "$2" ] || [ ! -e "$2" ]; then
+            ln -sfn "$1" "$2"
+        fi
+    }
+
     if [ ! -e ~/.doom.d ]; then
-        ln -s ~/.nixpkgs/.doom.d ~/.doom.d
+        ln -sfn ~/.nixpkgs/.doom.d ~/.doom.d
     fi
 
     if [ ! -e ~/.local/share/yarn/global/package.json ]; then
         mkdir -p ~/.local/share/yarn/global
-        ln -s ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/yarn-package.json ~/.local/share/yarn/global/package.json
+        ln -sfn ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/yarn-package.json ~/.local/share/yarn/global/package.json
     fi
 
     if [ ! -e ~/.local/share/pnpm/global/5/package.json ]; then
         mkdir -p ~/.local/share/pnpm/global/5
-        ln -s ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/pnpm-package.json ~/.local/share/pnpm/global/5/package.json
-        ln -s ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/pnpm-lock.yaml ~/.local/share/pnpm/global/5/pnpm-lock.yaml
+        ln -sfn ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/pnpm-package.json ~/.local/share/pnpm/global/5/package.json
+        link_safe ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/pnpm-lock.yaml ~/.local/share/pnpm/global/5/pnpm-lock.yaml
     fi
 
     if [ ! -e ~/.cache/.bun/install/global/package.json ]; then
         mkdir -p ~/.cache/.bun/install/global
-        ln -s ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/bun-package.json ~/.cache/.bun/install/global/package.json
+        ln -sfn ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/bun-package.json ~/.cache/.bun/install/global/package.json
     fi
 
     if [ ! -e ~/.config/karabiner.edn ]; then
       if [ "$cuser" = "holybasil" ]; then
-        ln -s ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/hkarabiner.edn ~/.config/karabiner.edn
+        ln -sfn ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/hkarabiner.edn ~/.config/karabiner.edn
       else
-        ln -s ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/karabiner.edn ~/.config/karabiner.edn
+        ln -sfn ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/karabiner.edn ~/.config/karabiner.edn
       fi
     fi
 
@@ -72,70 +80,70 @@
 
     if [ -e ~/Dropbox/sync/oauth2token ] && [ ! -e ~/.local/share/oauth2token ]; then
         echo 'link oauth2token, pip install oauth2token'
-        ln -s ~/Dropbox/sync/oauth2token ~/.local/share/oauth2token
+        ln -sfn ~/Dropbox/sync/oauth2token ~/.local/share/oauth2token
     fi
     if [ -e ~/Dropbox/sync/ntf ] && [ ! -e ~/local/bin/ntf ]; then
         echo 'link ~/local/bin/ntf'
-        ln -s ~/Dropbox/sync/ntf ~/local/bin/ntf
+        ln -sfn ~/Dropbox/sync/ntf ~/local/bin/ntf
     fi
     if [ -e ~/Dropbox/sync/personal_dictionaries/en_US.dic ] && [ ! -e ~/.config/enchant/en_US.dic ]; then
         echo 'link enchant/hunspell dictionaries'
-        ln -s ~/Dropbox/sync/personal_dictionaries ~/.config/enchant
+        ln -sfn ~/Dropbox/sync/personal_dictionaries ~/.config/enchant
     fi
     if [ ! -e ~/.config/aerospace/aerospace.toml ]; then
         echo 'link aerospace.toml'
         mkdir -p ~/.config/aerospace/
-        ln -s ~/.nixpkgs/modules/yqrashawn//home-manager/dotfiles/aerospace.toml ~/.config/aerospace/
+        ln -sfn ~/.nixpkgs/modules/yqrashawn//home-manager/dotfiles/aerospace.toml ~/.config/aerospace/aerospace.toml
     fi
     if [ ! -e ~/.config/clj-kondo ]; then
         echo 'link clj-kondo/config.edn'
         mkdir -p ~/.config
-        ln -s ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/clj-kondo ~/.config/clj-kondo
+        ln -sfn ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/clj-kondo ~/.config/clj-kondo
     fi
     if [ ! -e ~/.tool-versions ]; then
         echo 'link ~/.tool-versions'
-        ln -s ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/.tool-versions ~/.tool-versions
+        ln -sfn ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/.tool-versions ~/.tool-versions
     fi
     if [ ! -e ~/.zprintrc ]; then
         echo 'link ~/.zprintrc'
-        ln -s ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/.zprintrc ~/.zprintrc
+        ln -sfn ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/.zprintrc ~/.zprintrc
     fi
     if [ ! -e ~/.config/zed ]; then
         echo 'link ~/.config/zed'
-        ln -s ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/zed ~/.config/zed
+        ln -sfn ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/zed ~/.config/zed
     fi
     if [ ! -e ~/.config/kitty/kitty.conf ]; then
         echo 'link ~/.config/kitty/kitty.conf'
-        ln -s ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/kitty.conf ~/.config/kitty/kitty.conf
-        ln -s ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/kitty-map.conf ~/.config/kitty/kitty-map.conf
-        ln -s ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/macos-launch-services-cmdline ~/.config/kitty/macos-launch-services-cmdline
+        ln -sfn ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/kitty.conf ~/.config/kitty/kitty.conf
+        link_safe ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/kitty-map.conf ~/.config/kitty/kitty-map.conf
+        link_safe ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/macos-launch-services-cmdline ~/.config/kitty/macos-launch-services-cmdline
     fi
     if [ ! -e ~/.cargo/config.toml ]; then
         echo 'link cargo conf'
         mkdir -p ~/.cargo/
-        ln -s ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/cargo-config.toml ~/.cargo/config.toml
+        ln -sfn ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/cargo-config.toml ~/.cargo/config.toml
     fi
     if [ ! -e ~/.config/nyxt/config.lisp ]; then
         echo 'link ~/.config/nyxt/config.lisp'
         mkdir -p ~/.config/nyxt
-        ln -s ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/nyxt.lisp ~/.config/nyxt/config.lisp
+        ln -sfn ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/nyxt.lisp ~/.config/nyxt/config.lisp
     fi
     if [ ! -e ~/.config/ai-behaviors ]; then
-        ln -s ~/Dropbox/sync/ai-behaviors/ ~/.config/
+        ln -sfn ~/Dropbox/sync/ai-behaviors ~/.config/ai-behaviors
     fi
     if command -v ~/.asdf/shims/clojure &> /dev/null; then
         ~/.asdf/shims/clojure -Ttools install-latest :lib io.github.bhauman/clojure-mcp :as mcp                        
     fi
     if [ ! -e ~/.claude/hooks ] &> /dev/null; then
         mkdir -p ~/.claude
-        ln -s ~/Dropbox/sync/claude-settings.json ~/.claude/settings.json
-        ln -s ~/Dropbox/sync/claude-memory.json ~/.claude/CLAUDE.md
-        ln -s ~/Dropbox/sync/claude-commands ~/.claude/commands
-        ln -s ~/Dropbox/sync/claude-hooks ~/.claude/hooks
-        ln -s ~/Dropbox/sync/claude-skills ~/.claude/skills
-        ln -s ~/Dropbox/sync/claude-agents ~/.claude/agents
-        ln -s ~/Dropbox/sync/claude-plugins/installed_plugins.json ~/.claude/plugins/installed_plugins.json
-        ln -s ~/Dropbox/sync/claude-plugins/known_marketplaces.json ~/.claude/plugins/known_marketplaces.json
+        link_safe ~/Dropbox/sync/claude-settings.json ~/.claude/settings.json
+        link_safe ~/Dropbox/sync/claude-memory.json ~/.claude/CLAUDE.md
+        link_safe ~/Dropbox/sync/claude-commands ~/.claude/commands
+        link_safe ~/Dropbox/sync/claude-hooks ~/.claude/hooks
+        link_safe ~/Dropbox/sync/claude-skills ~/.claude/skills
+        link_safe ~/Dropbox/sync/claude-agents ~/.claude/agents
+        link_safe ~/Dropbox/sync/claude-plugins/installed_plugins.json ~/.claude/plugins/installed_plugins.json
+        link_safe ~/Dropbox/sync/claude-plugins/known_marketplaces.json ~/.claude/plugins/known_marketplaces.json
     fi
 
     # pr-review-loop: the plugin's SOURCE travels with this repo, and
@@ -146,7 +154,7 @@
     #
     # Deliberately AFTER the ~/.claude symlink block above: `claude plugin
     # marketplace add` writes ~/.claude/plugins/known_marketplaces.json, and a
-    # real file there would make that block's `ln -s` fail.
+    # real file there would be skipped by that block's `link_safe` (left unlinked).
     if ! command -v bb &> /dev/null; then
         echo "WARNING: pr-review-loop: no bb (babashka) on PATH. hooks.json runs a bare \`bb\`, so every review would fail silently. Install it with asdf." >&2
     fi
