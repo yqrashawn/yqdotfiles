@@ -166,11 +166,9 @@ been dropped outright -- a check that cannot fail for the reason it claims."
 (ert-deftest mcp-test-write-json-ends-at-600 ()
   "The written file ends at 600, whether it existed before or not.
 
-Be clear about what this does NOT check: the creation window. `set-file-modes'
-alone already produces a 600 file at the end, so this test passes against the
-pre-`with-file-modes' code too. Observing the window would mean racing the
-write, which an ERT test should not try to do; `with-file-modes' is justified
-by reading the write path, not by this assertion."
+It checks the end state only. The file is written to a temp file created at
+600 and renamed over the target; that no reader sees a 644 or half-written
+file in between is not observed here."
   (let* ((dir (make-temp-file "mcp-test-dir-" t))
           (fresh (expand-file-name "fresh.json" dir))
           (existing (expand-file-name "existing.json" dir)))

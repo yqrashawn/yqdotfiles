@@ -184,6 +184,17 @@ every other `json-parse-buffer' caller (gptel, MCP, jsonrpc) gets plain JSON.")
   (advice-add 'lsp--create-filter-function :filter-return
               #'lsp-booster--advice-filter-function)
 
+  ;; The filter also dispatches each parsed message to its handler. A handler
+  ;; that waits (`accept-process-output', a sync `lsp-request') lets other
+  ;; process filters run, which must not inherit the flag: unbind it there.
+  (defun lsp-booster--advice-on-message (fn &rest args)
+    "Run lsp-mode's message handler FN with `lsp-booster--in-filter' off."
+    (let ((lsp-booster--in-filter nil))
+      (apply fn args)))
+
+  (advice-add 'lsp--parser-on-message :around
+              #'lsp-booster--advice-on-message)
+
   (defun lsp-booster--advice-final-command (old-fn cmd &optional test?)
     "Prepend emacs-lsp-booster command to lsp CMD."
     (let ((orig-result (funcall old-fn cmd test?)))
