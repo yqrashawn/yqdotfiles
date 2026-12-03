@@ -13,7 +13,7 @@
 ;; Transcript file paths follow this pattern:
 ;;   ~/.claude/projects/{project-slug}/{session-id}/subagents/agent-{agent-id}.jsonl
 ;;
-;; Where project-slug = cwd with "/" and "." replaced by "-"
+;; Where project-slug = cwd with every non-alphanumeric char replaced by "-"
 ;; (e.g., /Users/foo/.bar -> -Users-foo--bar)
 ;;
 ;; Teammate spawns are detected from `user' type messages in the
@@ -63,7 +63,7 @@ SESSION-ID is the session ID from the init message.
 Returns an absolute path to the subagents directory."
   (let* ((trimmed (directory-file-name cwd)) ; strip trailing /
          ;; NOTE: this might be a claude code bug, we might need to change this if they fixed it
-         (slug (replace-regexp-in-string "[/.]" "-" trimmed)))
+         (slug (replace-regexp-in-string "[^a-zA-Z0-9]" "-" trimmed)))
     (expand-file-name
      (concat session-id "/subagents/")
      (expand-file-name slug "~/.claude/projects/"))))

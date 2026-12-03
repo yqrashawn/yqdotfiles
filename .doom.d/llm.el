@@ -297,7 +297,7 @@ survive across sends).  GLM (`0g:*') models have no `:rc'/`:live' twin in
     :tools '())
   (gptel-make-preset 'so
     :description "cc sonnet"
-    :backend "Claude code"
+    :backend "Claude Code"
     :model 'sonnet
     :system ""
     :parents '(default)
@@ -816,8 +816,9 @@ LLM response arrives and throws \"Nothing staged (or unstaged)\"."
     (funcall orig-fn fsm)))
 
 (defadvice! +gptel-handle-invalid-tool-calls (orig-fn fsm)
-  "Send error message to LLM when it calls non-existent tools.
-Skips Claude Code backends since they handle all tool execution internally."
+  "Skip gptel's tool handling for Claude Code backends.
+They handle all tool execution internally.  Unknown tool calls from
+other backends are answered with an error by gptel itself."
   :around #'gptel--handle-tool-use
   (let* ((info (gptel-fsm-info fsm))
           (backend (plist-get info :backend)))
@@ -828,36 +829,7 @@ Skips Claude Code backends since they handle all tool execution internally."
       (progn
         (plist-put info :tool-use nil)
         (gptel--fsm-transition fsm))
-      (let* ((tool-use (cl-remove-if (lambda (tc) (plist-get tc :result))
-                         (plist-get info :tool-use)))
-              (invalid-tools
-                (cl-remove-if-not
-                  (lambda (tool-call)
-                    (let ((name (plist-get tool-call :name)))
-                      (and (not (equal name gptel--ersatz-json-tool))
-                        (null (cl-find-if
-                                (lambda (ts) (equal (gptel-tool-name ts) name))
-                                (plist-get info :tools))))))
-                  tool-use)))
-        (when invalid-tools
-          ;; Handle invalid tool calls
-          (with-current-buffer (plist-get info :buffer)
-            (dolist (tool-call invalid-tools)
-              (let ((error-msg (format "Error: Tool '%s' does not exist. Please check the tool name CAREFULLY against the list of available tools and try again with the correct tool name."
-                                 (plist-get tool-call :name))))
-                (plist-put tool-call :result error-msg)
-                (message "Invalid tool call: %s" (plist-get tool-call :name))))
-            ;; Mark at least one tool as successful to trigger state transition
-            (plist-put info :tool-success t)
-            ;; Inject error messages back to LLM
-            (gptel--inject-prompt
-              backend (plist-get info :data)
-              (gptel--parse-tool-results backend (plist-get info :tool-use)))
-            (funcall (plist-get info :callback)
-              (cons 'tool-error invalid-tools) info)
-            (gptel--fsm-transition fsm)))
-        ;; Always call original function to handle valid tool calls
-        (funcall orig-fn fsm)))))
+      (funcall orig-fn fsm))))
 
 
 (defun +gptel-markdown-to-org (&optional input-string)
