@@ -10,6 +10,14 @@
     export PATH=/run/current-system/sw/bin:$PATH
     cuser="$(id -un)"
 
+    # Secondary links in a block whose `[ ! -e ]` guard covers only the first
+    # path: replace a symlink (incl. dangling) but never a real file/dir.
+    link_safe() {
+        if [ -L "$2" ] || [ ! -e "$2" ]; then
+            ln -sfn "$1" "$2"
+        fi
+    }
+
     if [ ! -e ~/.doom.d ]; then
         ln -sfn ~/.nixpkgs/.doom.d ~/.doom.d
     fi
@@ -22,7 +30,7 @@
     if [ ! -e ~/.local/share/pnpm/global/5/package.json ]; then
         mkdir -p ~/.local/share/pnpm/global/5
         ln -sfn ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/pnpm-package.json ~/.local/share/pnpm/global/5/package.json
-        ln -sfn ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/pnpm-lock.yaml ~/.local/share/pnpm/global/5/pnpm-lock.yaml
+        link_safe ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/pnpm-lock.yaml ~/.local/share/pnpm/global/5/pnpm-lock.yaml
     fi
 
     if [ ! -e ~/.cache/.bun/install/global/package.json ]; then
@@ -107,8 +115,8 @@
     if [ ! -e ~/.config/kitty/kitty.conf ]; then
         echo 'link ~/.config/kitty/kitty.conf'
         ln -sfn ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/kitty.conf ~/.config/kitty/kitty.conf
-        ln -sfn ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/kitty-map.conf ~/.config/kitty/kitty-map.conf
-        ln -sfn ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/macos-launch-services-cmdline ~/.config/kitty/macos-launch-services-cmdline
+        link_safe ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/kitty-map.conf ~/.config/kitty/kitty-map.conf
+        link_safe ~/.nixpkgs/modules/yqrashawn/home-manager/dotfiles/macos-launch-services-cmdline ~/.config/kitty/macos-launch-services-cmdline
     fi
     if [ ! -e ~/.cargo/config.toml ]; then
         echo 'link cargo conf'
@@ -128,14 +136,14 @@
     fi
     if [ ! -e ~/.claude/hooks ] &> /dev/null; then
         mkdir -p ~/.claude
-        ln -sfn ~/Dropbox/sync/claude-settings.json ~/.claude/settings.json
-        ln -sfn ~/Dropbox/sync/claude-memory.json ~/.claude/CLAUDE.md
-        ln -sfn ~/Dropbox/sync/claude-commands ~/.claude/commands
-        ln -sfn ~/Dropbox/sync/claude-hooks ~/.claude/hooks
-        ln -sfn ~/Dropbox/sync/claude-skills ~/.claude/skills
-        ln -sfn ~/Dropbox/sync/claude-agents ~/.claude/agents
-        ln -sfn ~/Dropbox/sync/claude-plugins/installed_plugins.json ~/.claude/plugins/installed_plugins.json
-        ln -sfn ~/Dropbox/sync/claude-plugins/known_marketplaces.json ~/.claude/plugins/known_marketplaces.json
+        link_safe ~/Dropbox/sync/claude-settings.json ~/.claude/settings.json
+        link_safe ~/Dropbox/sync/claude-memory.json ~/.claude/CLAUDE.md
+        link_safe ~/Dropbox/sync/claude-commands ~/.claude/commands
+        link_safe ~/Dropbox/sync/claude-hooks ~/.claude/hooks
+        link_safe ~/Dropbox/sync/claude-skills ~/.claude/skills
+        link_safe ~/Dropbox/sync/claude-agents ~/.claude/agents
+        link_safe ~/Dropbox/sync/claude-plugins/installed_plugins.json ~/.claude/plugins/installed_plugins.json
+        link_safe ~/Dropbox/sync/claude-plugins/known_marketplaces.json ~/.claude/plugins/known_marketplaces.json
     fi
 
     # pr-review-loop: the plugin's SOURCE travels with this repo, and
@@ -146,7 +154,7 @@
     #
     # Deliberately AFTER the ~/.claude symlink block above: `claude plugin
     # marketplace add` writes ~/.claude/plugins/known_marketplaces.json, and a
-    # real file there would make that block's `ln -s` fail.
+    # real file there would be skipped by that block's `link_safe` (left unlinked).
     if ! command -v bb &> /dev/null; then
         echo "WARNING: pr-review-loop: no bb (babashka) on PATH. hooks.json runs a bare \`bb\`, so every review would fail silently. Install it with asdf." >&2
     fi
