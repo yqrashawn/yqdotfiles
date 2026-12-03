@@ -20,7 +20,7 @@ let
     "$HOME/.web3j"
     "$HOME/local/bin/funcs"
     "$HOME/.asdf/shims"
-    "$HOME/.cache/.bun/bin:$PATH"
+    "$HOME/.cache/.bun/bin"
     "$HOME/.local/share/pnpm"
     # for usc https://github.com/software-mansion/universal-sierra-compiler
     "$HOME/.cargo/bin"

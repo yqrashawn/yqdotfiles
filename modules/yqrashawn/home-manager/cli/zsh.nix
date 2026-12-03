@@ -167,8 +167,6 @@ in
         CLICOLOR = 1;
         EDITOR = "emacsclient";
         VISUAL = "emacsclient";
-        LS_COLORS = "ExFxBxDxCxegedabagacad";
-        TERM = "xterm-256color";
       };
       shellAliases = aliases;
       initContent = ''
@@ -231,19 +229,8 @@ in
         [ -n "$EAT_SHELL_INTEGRATION_DIR" ] && \
           source "$EAT_SHELL_INTEGRATION_DIR/zsh"
 
-        HOMEBREW_COMMAND_NOT_FOUND_HANDLER="$(brew --repository)/Library/Homebrew/command-not-found/handler.sh"
-        if [ -f "$HOMEBREW_COMMAND_NOT_FOUND_HANDLER" ]; then
-          source "$HOMEBREW_COMMAND_NOT_FOUND_HANDLER";
-        fi
 
 
-      '';
-      loginExtra = ''
-        # https://github.com/alacritty/alacritty/issues/2950
-        # disable alacritty icon bouncing
-        if [[ $TERM != "dumb" && -z $INSIDE_EMACS ]]; then
-          printf "\e[?1042l"
-        fi
       '';
       envExtra = envExtra;
       profileExtra = zshProfileExtra;
