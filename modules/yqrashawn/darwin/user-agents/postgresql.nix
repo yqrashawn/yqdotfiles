@@ -98,9 +98,12 @@ let
         fi
         log "pg_upgrade succeeded"
       else
-        log "no previous cluster, running plain initdb on $NEW"
+        log "no previous cluster, running plain initdb for $NEW (in $TMP)"
         ${pg18}/bin/initdb -D "$TMP" -E UTF8
       fi
+      # $NEW has no PG_VERSION here, so it holds no finished cluster; mv into an
+      # existing directory would nest $TMP inside it instead of replacing it.
+      /bin/rm -rf "$NEW"
       /bin/mv "$TMP" "$NEW"
       building=0
     fi
