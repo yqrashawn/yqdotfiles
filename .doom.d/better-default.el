@@ -216,15 +216,13 @@
 
 (use-package! thing-edit :defer t)
 
-(defadvice! +kill-buffer (orig &optional buffer-or-name)
-  :around #'kill-buffer
-  (let ((buf (get-buffer (or buffer-or-name (current-buffer)))))
-    (when (buffer-live-p buf)
-      (with-current-buffer buf
-        (when (or (memq major-mode '(jest-mode comint-mode))
-                  (derived-mode-p 'comint-mode))
-          (ignore-errors (comint-interrupt-subjob))))))
-  (funcall orig buffer-or-name))
+(defun +kill-buffer-interrupt-comint-h ()
+  "Interrupt a comint subjob of the buffer being killed.
+Runs from `kill-buffer-hook', i.e. after the \"kill process?\" query passed."
+  (when (or (memq major-mode '(jest-mode comint-mode))
+            (derived-mode-p 'comint-mode))
+    (ignore-errors (comint-interrupt-subjob))))
+(add-hook 'kill-buffer-hook #'+kill-buffer-interrupt-comint-h)
 
 ;; these fns are used for impl things that triggerd or passed under double C-g/ESC
 (defun +doom/escape-just-called-cancel ()
