@@ -540,7 +540,12 @@ without loading that file twice."
     (mcp-server-lib-stop))
   (load! "gptel-tools.el")
   (mcp-server-lib-start)
-  (mcp-server-lib-http-start)
+  (condition-case err
+    (mcp-server-lib-http-start)
+    (file-error
+      (display-warning 'mcp
+        (format "MCP HTTP server not started on port %s: %s"
+          mcp-server-lib-http-port (error-message-string err)))))
   ;; Both calls get the list: given nil, `gptel-mcp-connect' starts every
   ;; server itself, and its callback then waits on the OAuth ones.
   (let ((servers (cl-loop for (name . _) in mcp-hub-servers

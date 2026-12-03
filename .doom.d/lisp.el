@@ -144,9 +144,18 @@ Instead keep them, with a newline after each comment."
 
 ;;; symex
 (use-package! symex
-  :after lispy
+  :commands (symex-mode-interface symex-evaluate)
   :init
   (setq! symex-modal-backend 'evil)
+  (global-set-key (kbd "s-;") #'symex-mode-interface)
+  ;; defined here so ESC in a lispy buffer still loads symex on first use
+  (defadvice! +evil-force-normal-state (orig)
+    :around #'evil-force-normal-state
+    (cond
+      ((and (not (and (fboundp 'evil-symex-state-p) (evil-symex-state-p)))
+         (bound-and-true-p lispy-mode))
+        (symex-mode-interface))
+      (t (funcall orig))))
   :config
   (setq! symex-lisp-modes +lispy-modes)
   (setq! symex--user-evil-keyspec
@@ -190,22 +199,11 @@ Instead keep them, with a newline after each comment."
 
   (remove-hook! 'evil-symex-state-exit-hook #'symex-disable-editing-minor-mode)
 
-  (defadvice! +evil-force-normal-state (orig)
-    :around #'evil-force-normal-state
-    (cond
-      ((and (not (evil-symex-state-p)) lispy-mode)
-        (symex-mode-interface))
-      (t (funcall orig))
-      ;; ((and (not (evil-symex-state-p)) (not lispy-mode))
-      ;;  (call-interactively #'combobulate))
-      ))
-
   (symex-initialize)
 
   ;; disable default symex-mode-map
   (undefine-key! symex-mode-map "(" ")" "[" "]" "<backspace>" "<DEL>" "\"")
   (general-evil-define-key '(symex) '(symex-editing-mode-map) "s" 'yq-s-map)
-  (global-set-key (kbd "s-;") #'symex-mode-interface)
 
   (defadvice! +symex-evaluate (orig-fn count)
     "evaluate at right paren"
