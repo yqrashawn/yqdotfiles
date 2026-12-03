@@ -15,16 +15,26 @@
           (call-interactively orig-fn)))
       (call-interactively orig-fn)))
 
+  (defvar +lispy--last-cursor-state :unset
+    "Last (frame-global) cursor colour state applied by `+lispy-update-cursor-style'.")
+
   (defun +lispy-update-cursor-style ()
     "error color when cursor in lispy special mode"
-    (when (and lispy-mode (evil-insert-state-p))
-      (if (or (lispy-right-p) (lispy-left-p) (region-active-p))
-        (progn (setq-local cursor-type '(bar . 3))
-          (evil-set-cursor-color (face-foreground 'error)))
-        (progn (setq-local cursor-type '(bar . 3))
-          (evil-set-cursor-color (face-foreground 'default))))))
+    (if (not (and lispy-mode (evil-insert-state-p)))
+        ;; evil resets the cursor on state change; forget what we applied
+        (setq +lispy--last-cursor-state :unset)
+      (let ((state (if (or (lispy-right-p) (lispy-left-p) (region-active-p))
+                       'error 'default)))
+        (unless (eq state +lispy--last-cursor-state)
+          (setq +lispy--last-cursor-state state)
+          (setq-local cursor-type '(bar . 3))
+          (evil-set-cursor-color (face-foreground state))))))
 
-  (add-hook 'post-command-hook '+lispy-update-cursor-style)
+  (add-hook! 'lispy-mode-hook
+    (defun +lispy-setup-cursor-style-h ()
+      (if lispy-mode
+          (add-hook 'post-command-hook #'+lispy-update-cursor-style nil t)
+        (remove-hook 'post-command-hook #'+lispy-update-cursor-style t))))
 
   (after! hydra
     (defhydra lh-knight ()

@@ -23,13 +23,12 @@
    magit-diff-expansion-threshold 20.0
    magit-diff-refine-hunk t
    magit-diff-visit-prefer-worktree nil
-   magit-revision-insert-related-refs t
    magit-revision-show-gravatars nil
    magit-revision-fill-summary-line 80
    magit-prefer-remote-upstream t
    magit-process-popup-time 60
    magit-process-log-max 10
-   magit-refs-show-commit-count 'all
+   magit-refs-show-commit-count 'branch
    ;; magit-status-goto-file-position t
    magit-log-show-refname-after-summary t
    magit-status-show-hashes-in-headers nil

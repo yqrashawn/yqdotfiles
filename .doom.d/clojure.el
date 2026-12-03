@@ -43,20 +43,14 @@
   (pushnew! clojure-align-cond-forms "bc/cond" "b/cond")
 
   (require 'clojure-mode-extra-font-locking)
-  (pushnew! clojure-built-in-vars "defview")
-  (defun +re-add-clojure-mode-extra-font-locking ()
-    (font-lock-add-keywords 'clojure-mode
-                            `((,(concat "(\\(?:\.*/\\)?"
-                                        (regexp-opt clojure-built-in-vars t)
-                                        "\\>")
-                               1 font-lock-builtin-face)))
-
-    (font-lock-add-keywords 'clojure-mode
-                            `((,(concat "\\<"
-                                        (regexp-opt clojure-built-in-dynamic-vars t)
-                                        "\\>")
-                               0 font-lock-builtin-face))))
-  (+re-add-clojure-mode-extra-font-locking))
+  ;; the package already font-locks `clojure-built-in-vars' and
+  ;; `clojure-built-in-dynamic-vars' at load time; only the local addition
+  ;; (defview) is missing from its regexp.
+  (font-lock-add-keywords 'clojure-mode
+                          `((,(concat "(\\(?:\.*/\\)?"
+                                      (regexp-opt '("defview") t)
+                                      "\\>")
+                             1 font-lock-builtin-face))))
 
 ;;; lispy
 (defun +in-babashka-p ()

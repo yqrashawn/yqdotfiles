@@ -166,7 +166,9 @@
        fill-column 80)
 (pushnew! +word-wrap-disabled-modes 'minibuffer-mode 'notmuch-search-mode)
 
-(+global-word-wrap-mode +1)
+;; only text-like buffers (org/markdown/gptel derive from text-mode); the
+;; global mode also wrapped every large code buffer.
+(add-hook 'text-mode-hook #'+word-wrap-mode 'append)
 
 ;; (defadvice! ++word-wrap--enable-global-mode (orig-fn)
 ;;   :around #'+word-wrap--enable-global-mode
@@ -1233,14 +1235,17 @@ Targets `vimmish-fold', `hideshow', `ts-fold' and `outline' folds."
   (add-hook! 'doom-first-input-hook
     (defun +setup-inheritenv ()
       (require 'inheritenv)
+      ;; no advice on the hot low-level `call-process' (magit, lsp, ...):
+      ;; it runs in the caller's buffer, which has envrc's buffer-local
+      ;; `process-environment'.  `shell-command-to-string'/`process-lines'
+      ;; run in a temp buffer and envrc does not advise them, so keep those.
       (inheritenv-add-advice #'shell-command-to-string)
-      (inheritenv-add-advice #'shell-command)
       (inheritenv-add-advice #'process-lines)
+      (inheritenv-add-advice #'shell-command)
       (inheritenv-add-advice #'make-comint)
       (inheritenv-add-advice #'make-comint-in-buffer)
-      (inheritenv-add-advice #'comile)
+      (inheritenv-add-advice #'compile)
       (inheritenv-add-advice #'async-shell-command)
-      (inheritenv-add-advice #'call-process)
       (inheritenv-add-advice #'detached-shell-command)
       (inheritenv-add-advice #'detached-compile))))
 

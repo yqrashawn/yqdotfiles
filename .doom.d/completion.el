@@ -1,19 +1,5 @@
 ;;; completion.el -*- lexical-binding: t; -*-
 
-;; try to speed up the overlay
-(defvar last-post-command-position 0
-  "Holds the cursor position from the last run of post-command-hooks.")
-
-(make-variable-buffer-local 'last-post-command-position)
-
-(defun do-stuff-if-moved-post-command ()
-  (let ((p (point)))
-    (unless (equal p last-post-command-position)
-      (overlay-recenter p))
-    (setq last-post-command-position p)))
-
-(add-hook! 'post-command-hook #'do-stuff-if-moved-post-command)
-
 (use-package! capf-autosuggest
   :hook ((eshell-mode comint-mode) . capf-autosuggest-mode))
 

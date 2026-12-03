@@ -71,10 +71,7 @@
 (after! projectile
   (setq! projectile-verbose nil
          projectile-auto-cleanup-known-projects t
-         projectile-sort-order 'recentf
-         projectile-enable-idle-timer t
-         projectile-idle-timer-hook '(projectile-discover-projects-in-search-path)
-         projectile-idle-timer-seconds 180)
+         projectile-sort-order 'recentf)
   (pushnew!
    projectile-globally-ignored-directories
    "node_modules"
@@ -105,9 +102,9 @@
   (defadvice! +projectile-keep-project-p (orig-fn project)
     :around #'projectile-keep-project-p
     (cond
-     ((file-remote-p project nil t) (file-readable-p project))
-     ;; ((file-remote-p project))
-     ((not (file-remote-p project)) (file-readable-p project))))
+     ;; never touch remote projects (would open a TRAMP connection)
+     ((file-remote-p project) t)
+     (t (file-readable-p project))))
 
   (projectile-register-project-type
    'clojure-deps '("deps.edn")
@@ -196,18 +193,19 @@ See `dwim-shell-command-execute-script' for all other params."
 (use-package! zoxide
   :defer t
   :init
+  (defvar +zoxide--added-dirs (make-hash-table :test #'equal)
+    "Directories already added to zoxide this session.")
   (defun +zoxide-add (&optional path &rest _)
-    "Add PATH to zoxide database.  This function is called asynchronously."
+    "Add PATH (default: current directory) to zoxide database, once per
+directory per session.  Skips remote directories.  Output is discarded
+instead of accumulating in *zoxide*."
     (interactive "Dpath: ")
-    (unless path
-      (setq path default-directory))
-    (zoxide-run t "add" path)
-
-    (require 's)
-    (let ((b (buffer-file-name)))
-      (unless (or (s-ends-with? ".git" b)
-                  (s-contains? "/.git/" b))
-        (zoxide-run t "add" b))))
+    (let ((dir (expand-file-name (or path default-directory))))
+      (unless (or (file-remote-p dir)
+                  (gethash dir +zoxide--added-dirs))
+        (puthash dir t +zoxide--added-dirs)
+        (require (quote zoxide))
+        (start-process "zoxide" nil zoxide-executable "add" dir))))
   (add-hook! 'find-file-hook #'+zoxide-add)
   (defvar consult-dir--source-zoxide
     `(:name "Zoxide dirs"

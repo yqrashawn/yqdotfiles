@@ -246,21 +246,29 @@
 (defun gptelt--get-language-stats (root-dir)
   "Get language statistics using simple file extension counting."
   (let ((extensions '())
-        (total-files 0))
+        (total-files 0)
+        (visited 0)
+        (max-entries 5000)
+        (max-depth 8))
 
-    (cl-labels ((count-files (dir)
-                  (let ((entries (ignore-errors
-                                   (directory-files-and-attributes dir nil "^[^.]" t))))
+    (cl-labels ((count-files (dir &optional (depth 0))
+                  (let ((entries (unless (or (> depth max-depth)
+                                             (>= visited max-entries))
+                                   (ignore-errors
+                                   (directory-files-and-attributes dir nil "^[^.]" t)))))
                     (dolist (entry entries)
+                      (cl-incf visited)
                       (let* ((name (car entry))
                              (is-dir (eq (cadr entry) t))
                              (full-path (expand-file-name name dir))
-                             (rel-path (file-relative-name full-path root-dir)))
+                             ;; trailing "/" so directory names match the "dir/" patterns
+                             (rel-path (concat (file-relative-name full-path root-dir)
+                                               (when is-dir "/"))))
                         (unless (gptelt--should-exclude-path rel-path
                                                              '("\\.git/" "node_modules/" "\\.next/" "dist/" "build/"))
                           (if is-dir
-                              (count-files full-path)
-                            (when (string-match "\\.\\([a-zA-Z0-9]+\\)$" name)
+                              (count-files full-path (1+ depth))
+                            (when (and (< visited max-entries) (string-match "\\.\\([a-zA-Z0-9]+\\)$" name))
                               (let ((ext (match-string 1 name)))
                                 (cl-incf total-files)
                                 (if (assoc ext extensions)

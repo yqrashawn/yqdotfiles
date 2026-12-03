@@ -8,8 +8,15 @@
   (setq! dash-enable-fontlock t))
 
 (use-package! eval-sexp-fu :hook (emacs-lisp-mode . eval-sexp-fu-flash-mode))
-(use-package! lisp-extra-font-lock :hook (emacs-lisp-mode . lisp-extra-font-lock-mode))
-(use-package! highlight-function-calls :hook (emacs-lisp-mode . highlight-function-calls-mode))
+(defvar +elisp-font-lock-max-size 200000
+  "Skip the costly elisp font-lock extras in buffers bigger than this.")
+(defun +elisp-maybe-enable-extra-font-lock-h ()
+  (when (< (buffer-size) +elisp-font-lock-max-size)
+    (lisp-extra-font-lock-mode 1)
+    (highlight-function-calls-mode 1)))
+(use-package! lisp-extra-font-lock :commands lisp-extra-font-lock-mode)
+(use-package! highlight-function-calls :commands highlight-function-calls-mode)
+(add-hook 'emacs-lisp-mode-hook #'+elisp-maybe-enable-extra-font-lock-h)
 (use-package! easy-escape :hook (emacs-lisp-mode . easy-escape-minor-mode)) ; elisp regexp
 
 (add-hook! 'emacs-lisp-mode-hook (require 'cider))

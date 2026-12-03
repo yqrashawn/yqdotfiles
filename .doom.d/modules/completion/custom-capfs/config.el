@@ -53,24 +53,47 @@
   (+claude-code--refresh-skill-cache)
   (+claude-code--refresh-agent-cache))
 
+(defvar +claude-code--cache-time nil
+  "`float-time' of the last skill/agent cache refresh.")
+
+;; drop the old repeating timer if this file is re-evaluated in a live session
+(when (timerp +claude-code--cache-timer)
+  (cancel-timer +claude-code--cache-timer)
+  (setq +claude-code--cache-timer nil))
+
 (defun +claude-code--ensure-cache-timer ()
-  "Start the periodic cache refresh timer if not already running."
-  (unless (and +claude-code--cache-timer
-               (memq +claude-code--cache-timer timer-list))
-    (+claude-code--refresh-all-caches)
-    (setq +claude-code--cache-timer
-          (run-with-timer +claude-code--cache-refresh-interval
-                          +claude-code--cache-refresh-interval
-                          #'+claude-code--refresh-all-caches))))
+  "Refresh the skill/agent caches if older than the refresh interval.
+On-demand (called at capf time) instead of a repeating timer."
+  (when (or (null +claude-code--cache-time)
+            (> (- (float-time) +claude-code--cache-time)
+               +claude-code--cache-refresh-interval))
+    (setq +claude-code--cache-time (float-time))
+    (+claude-code--refresh-all-caches)))
+
+(defvar +custom-capf--list-cache nil
+  "Alist of (KEY TIME . VALUE) for short-lived buffer-list caches.")
+
+(defun +custom-capf--cached (key fn)
+  "Return FN's result, cached under KEY for a short TTL.
+Avoids walking `doom-buffer-list' on every completion call."
+  (let ((hit (assq key +custom-capf--list-cache)))
+    (if (and hit (< (- (float-time) (cadr hit)) 2))
+        (cddr hit)
+      (let ((val (funcall fn)))
+        (setf (alist-get key +custom-capf--list-cache)
+              (cons (float-time) val))
+        val))))
 
 (defun +doom-buffer-files-capf ()
   "Cape capf for completing file paths of all buffers in doom-buffer-list.
 Filters candidates by fuzzy matching input against truncated path (no root, root-1 folders).
 Wraps candidates with =...= if current buffer is org-mode."
-  (let ((buffers (doom-buffer-list)))
-    (when buffers
+  (let ((files (+custom-capf--cached
+                'files (lambda ()
+                         (delq nil (mapcar #'buffer-file-name
+                                           (doom-buffer-list)))))))
+    (when files
       (let* ((input (thing-at-point 'filename t))
-             (files (cl-remove-if-not #'identity (mapcar #'buffer-file-name buffers)))
              (bounds (if input
                          (bounds-of-thing-at-point 'filename)
                        (cons (point) (point))))
@@ -107,10 +130,10 @@ Wraps candidates with =...= if current buffer is org-mode."
   "Cape capf for completing buffer names of all buffers in doom-buffer-list.
 Filters candidates by fuzzy matching input against buffer name.
 Wraps candidates with =...= if current buffer is org-mode."
-  (let ((buffers (doom-buffer-list)))
-    (when buffers
+  (let ((names (+custom-capf--cached
+                'names (lambda () (mapcar #'buffer-name (doom-buffer-list))))))
+    (when names
       (let* ((input (thing-at-point 'symbol t))
-             (names (mapcar #'buffer-name buffers))
              (bounds (if input
                          (bounds-of-thing-at-point 'symbol)
                        (cons (point) (point))))
@@ -144,6 +167,7 @@ Uses a periodically refreshed cache instead of hitting disk on each invocation."
   (let* ((word (thing-at-point 'symbol t))
          (bounds (when word (bounds-of-thing-at-point 'symbol))))
     (when (and word bounds (string-prefix-p "sk" word t))
+      (+claude-code--ensure-cache-timer)
       (let* ((beg (car bounds))
              (end (cdr bounds))
              (candidates (mapcar (lambda (d) (concat "sk" d))
@@ -172,6 +196,7 @@ Uses a periodically refreshed cache instead of hitting disk on each invocation."
   (let* ((word (thing-at-point 'symbol t))
          (bounds (when word (bounds-of-thing-at-point 'symbol))))
     (when (and word bounds (string-prefix-p "ag" word t))
+      (+claude-code--ensure-cache-timer)
       (let* ((beg (car bounds))
              (end (cdr bounds))
              (candidates (mapcar (lambda (n) (concat "ag" n))
