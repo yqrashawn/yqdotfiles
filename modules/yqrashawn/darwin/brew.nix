@@ -29,7 +29,7 @@ in
 
     taps = [
       "yqrashawn/goku"
-      # goku depends on candid82/brew/joker, so this tap must stay trusted
+      # joker installed from this tap (mbp, mini) must stay loadable; drop once joker is reinstalled from homebrew/core
       "candid82/brew"
       "secureauthcorp/tap"
       # "homebrew/cask-fonts"
