@@ -159,6 +159,34 @@ With prefix argument FORCE, offer ignored files for completion."
     (let ((browse-url-browser-function #'browse-url-default-browser))
       (funcall orig-fn))))
 
+;; Doom's tools/magit module does `(after! magit (require 'code-review))`, which
+;; pulls in forge, emacsql and sqlite as soon as magit loads.  Cancel that entry
+;; and load code-review on demand instead (`+magit/start-code-review' and
+;; `code-review-start' are autoloaded).  The module's config.el runs before this
+;; file, so the entry is already registered.
+(defun +code-review--eager-require-p (fn)
+  "Non-nil if FN is the closure `(lambda () (require 'code-review))'."
+  (or (and (interpreted-function-p fn)
+           (equal (aref fn 1) '((require 'code-review))))
+      (and (byte-code-function-p fn)
+           (seq-some #'+code-review--eager-require-p (aref fn 2)))))
+
+(if-let* ((entry (assq 'magit after-load-alist))
+          (fn (seq-find #'+code-review--eager-require-p (cdr entry))))
+    (setcdr entry (remq fn (cdr entry)))
+  (unless (featurep 'code-review)
+    (display-warning
+     'doom "Doom's eager (after! magit (require 'code-review)) not found; \
+code-review will load with magit, update version-control.el" :warning)))
+
+;; Doom appends these suffixes in code-review's :config; add them up front.
+(after! magit
+  (transient-append-suffix 'magit-merge "d"
+    '("y" "Review pull request" +magit/start-code-review)))
+(after! forge
+  (transient-append-suffix 'forge-dispatch "c u"
+    '("c r" "Review pull request" +magit/start-code-review)))
+
 (after! code-review
   (setq! code-review-lgtm-message "Thanks for your contribution. LGTM! :thumbsup:")
   ;; https://github.com/wandersoncferreira/code-review/pull/228/files
