@@ -342,7 +342,9 @@
         system:
         let
           inherit (lib.my) mapModules mapModulesRec mapHosts;
-          lib = inputs.nixpkgs.lib.extend (
+          # nixpkgs unstable (26.11) dropped x86_64-darwin
+          nixpkgsFor = if system == "x86_64-darwin" then inputs.darwin-intel else inputs.nixpkgs;
+          lib = nixpkgsFor.lib.extend (
             self: super: {
               my = import ./lib {
                 inherit pkgs inputs;
@@ -351,7 +353,7 @@
             }
           );
 
-          pkgs = import inputs.nixpkgs {
+          pkgs = import nixpkgsFor {
             inherit system;
             overlays = [ inputs.devshell.overlays.default ];
           };
