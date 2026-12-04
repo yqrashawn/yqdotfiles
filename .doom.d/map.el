@@ -136,7 +136,7 @@
    :desc "Allow" "A" #'envrc-allow
    :desc "Reload All" "R" #'envrc-reload-all)
   (:prefix-map ("k" . "Kill")
-   :desc "Browse at remote" "k" #'browse-at-remote
+   :desc "Browse at remote" "k" #'+vc/git-link
    (:prefix-map ("g" . "git link")
     :desc "Git commit link" "c" #'git-link-commit
     :desc "Git homepage link" "h" #'git-link-homepage

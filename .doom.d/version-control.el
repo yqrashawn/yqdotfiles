@@ -171,21 +171,19 @@ With prefix argument FORCE, offer ignored files for completion."
       (and (byte-code-function-p fn)
            (seq-some #'+code-review--eager-require-p (aref fn 2)))))
 
-(if-let* ((entry (assq 'magit after-load-alist))
-          (fn (seq-find #'+code-review--eager-require-p (cdr entry))))
-    (setcdr entry (remq fn (cdr entry)))
-  (unless (featurep 'code-review)
-    (display-warning
-     'doom "Doom's eager (after! magit (require 'code-review)) not found; \
-code-review will load with magit, update version-control.el" :warning)))
-
-;; Doom appends these suffixes in code-review's :config; add them up front.
-(after! magit
-  (transient-append-suffix 'magit-merge "d"
-    '("y" "Review pull request" +magit/start-code-review)))
-(after! forge
-  (transient-append-suffix 'forge-dispatch "c u"
-    '("c r" "Review pull request" +magit/start-code-review)))
+;; Only when the eager entry exists (older Doom) do we remove it and add the
+;; suffixes ourselves.  Newer Doom (db4745a38) drops the entry and adds the
+;; suffixes itself, so do nothing (and warn nothing) then.
+(when-let* ((entry (assq 'magit after-load-alist))
+            (fn (seq-find #'+code-review--eager-require-p (cdr entry))))
+  (setcdr entry (remq fn (cdr entry)))
+  ;; Doom appends these suffixes in code-review's :config; add them up front.
+  (after! magit
+    (transient-append-suffix 'magit-merge "d"
+      '("y" "Review pull request" +magit/start-code-review)))
+  (after! forge
+    (transient-append-suffix 'forge-dispatch "c u"
+      '("c r" "Review pull request" +magit/start-code-review))))
 
 (after! code-review
   (setopt code-review-lgtm-message "Thanks for your contribution. LGTM! :thumbsup:")

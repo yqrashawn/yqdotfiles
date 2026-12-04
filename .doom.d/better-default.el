@@ -500,9 +500,11 @@ This function could be in the list `comint-output-filter-functions'."
     :after #'detached-rerun-session
     (detached-kill-session session t))
 
+  ;; setq, not setopt: upstream declares this defcustom `:type 'integer' but its
+  ;; own default is a plist, so the type is wrong.
+  (setq detached-command-format '(:width 50 :padding 4 :function detached-command-str))
   (setopt async-shell-command-display-buffer nil
           detached-show-session-context t
-          detached-command-format '(:width 50 :padding 4 :function detached-command-str)
           detached-metadata-annotators-alist '((branch . detached--metadata-git-branch))
           detached-list-config
           `((:name "Command" :function detached-list--command-str :length 30)
@@ -1054,7 +1056,9 @@ If `DEVICE-NAME' is provided, it will be used instead of prompting the user."
   :defer t
   ;; :hook (doom-first-file . enable-global-smudge-remote-mode)
   :init
-  (setopt smudge-player-use-transient-map t)
+  ;; setq, not setopt: upstream's `:type 'bool' is not a valid widget type
+  ;; (should be `boolean'), so setopt's type check signals `void-function'.
+  (setq smudge-player-use-transient-map t)
   (defadvice! +smudge-api-oauth2-auth
     (_orig-fn auth-url token-url client-id client-secret &optional scope state redirect-uri)
     :around #'smudge-api-oauth2-auth
