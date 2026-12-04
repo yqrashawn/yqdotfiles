@@ -6,7 +6,8 @@
 }:
 {
   imports = [ ./apps-minimal.nix ];
-  environment.systemPackages = with pkgs; [ clojure-lsp ];
+  # mini (16 GB) cannot build clojure-lsp: GraalVM native-image build-hang watchdog aborts
+  environment.systemPackages = lib.mkIf (config.networking.hostName != "mini") [ pkgs.clojure-lsp ];
   homebrew = {
     casks = [
       "voov-meeting"
