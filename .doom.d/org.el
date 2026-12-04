@@ -180,8 +180,10 @@ tasks."
   :commands (todoist)
   :init
   (setopt todoist-token +todoist-token
-          todoist-use-scheduled-instead-of-deadline t
-          todoist-backing-buffer (concat doom-cache-dir "todoist.org")))
+          todoist-backing-buffer (concat doom-cache-dir "todoist.org"))
+  ;; setq, not setopt: upstream's `:type 'bool' is not a valid widget type
+  ;; (should be `boolean'), so setopt's type check signals `void-function'.
+  (setq todoist-use-scheduled-instead-of-deadline t))
 
 (use-package! denote
   :defer t

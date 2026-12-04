@@ -34,7 +34,9 @@
   (evil-ex-define-cmd "ie[dit]" #'evil-multiedit-ex-match))
 
 (after! evil-textobj-anyblock
-        (setopt evil-textobj-anyblock-blocks
+        ;; setq, not setopt: upstream's `:value-type rexegp' is a typo (unknown widget
+        ;; type), so setopt's type check signals `void-function'.
+        (setq evil-textobj-anyblock-blocks
                 '(("(" . ")")
                   ("{" . "}")
                   ("\\[" . "\\]")
