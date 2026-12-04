@@ -8,7 +8,8 @@
 
 let
   homeDir = "/Users/${config.user.name}";
-  # Old PG17 cluster is kept untouched as the backup of the pg_upgrade source.
+  # Old PG17 cluster: the pg_upgrade source, never written by a successful migration;
+  # it is served again (and so written) only while migration keeps failing.
   oldDataDir = "${homeDir}/.local/share/postgresql";
   dataDir = "${homeDir}/.local/share/postgresql-18";
   upgradeWorkDir = "${homeDir}/.local/state/postgresql-upgrade";
@@ -105,10 +106,14 @@ let
           building=0
           # Never start a second server on a data dir that a live postmaster owns.
           oldpid=$(/usr/bin/head -n 1 "$OLD/postmaster.pid" 2>/dev/null || true)
-          if [ -n "$oldpid" ] && kill -0 "$oldpid" 2>/dev/null; then
+          # A stale pid file can name an unrelated process after a reboot, so require a postgres one.
+          if [ -n "$oldpid" ] && /bin/ps -p "$oldpid" -o comm= 2>/dev/null | /usr/bin/grep -q postgres; then
             log "old cluster $OLD is served by live postmaster pid $oldpid; not starting another, exiting 1"
             exit 1
           fi
+          # Not a postgres process: the pid file is stale, and postgres would refuse to
+          # start while its pid is held by some unrelated live process.
+          [ -z "$oldpid" ] || /bin/rm -f "$OLD/postmaster.pid"
           log "RUNNING PG17 ON $OLD because migration to PG18 failed; the next agent start (reboot, re-login or darwin-rebuild switch) retries the migration"
           exec ${pg17}/bin/postgres -D "$OLD" ''${PG_PORT:+-p "$PG_PORT"} ''${PG_SOCKET_DIR:+-k "$PG_SOCKET_DIR"} ${preload}
         fi
@@ -133,7 +138,8 @@ in
     # user $USER
     # pwd none
     # port 5432
-    # First start after the 17 -> 18 bump migrates ${oldDataDir} into ${dataDir}.
+    # First start after the 17 -> 18 bump migrates ${oldDataDir} into ${dataDir};
+    # if that fails it serves PG17 from ${oldDataDir} and retries on the next agent start.
     serviceConfig = {
       Label = "com.yqrashawn.postgresql";
       EnvironmentVariables = {
