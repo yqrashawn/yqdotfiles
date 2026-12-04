@@ -1,6 +1,6 @@
 ;;; lang/clojure.el -*- lexical-binding: t; -*-
 
-(setq! nrepl-sync-request-timeout 30)
+(setopt nrepl-sync-request-timeout 30)
 
 (set-lookup-handlers! '(cider-mode cider-repl-mode)
   :definition #'+clojure-cider-lookup-definition
@@ -10,7 +10,7 @@
 (add-to-list 'auto-mode-alist '("\\.bb\\'" . clojure-mode))
 (add-to-list 'magic-mode-alist '("^#![^\n]*/\\(clj\\|clojure\\|bb\\|lumo\\)" . clojure-mode))
 
-(setq! +clojure-load-clj-refactor-with-lsp t)
+(setopt +clojure-load-clj-refactor-with-lsp t)
 
 ;;; clojure-mode
 ;; Prevent clojure-mode hooks (cider, lsp, clj-refactor, lispy...) from running
@@ -22,11 +22,11 @@
     (setq-local delay-mode-hooks t)))
 
 (after! clojure-mode
-  (setq! clojure-toplevel-inside-comment-form t
-         clojure-max-backtracking 10
-         clojure-verify-major-mode nil
-         clojure-align-reader-conditionals t
-         clojure-defun-indents '(fn-traced))
+        (setopt clojure-toplevel-inside-comment-form t
+                clojure-max-backtracking 10
+                clojure-verify-major-mode nil
+                clojure-align-reader-conditionals t
+                clojure-defun-indents '(fn-traced))
 
   (setq-hook!
       '(clojure-mode-hook clojurec-mode-hook clojurescript-mode-hook)
@@ -38,9 +38,11 @@
     lsp-ui-sideline-show-code-actions nil
     lsp-ui-sideline-show-diagnostics nil)
   ;; letsubs in status-mobile defview
-  (pushnew! clojure-align-binding-forms "letsubs")
+  (cl-pushnew "letsubs" clojure-align-binding-forms :test #'equal)
   ;; better-cond
-  (pushnew! clojure-align-cond-forms "bc/cond" "b/cond")
+  (dolist (v (list "bc/cond"
+                   "b/cond"))
+    (cl-pushnew v clojure-align-cond-forms :test #'equal))
 
   (require 'clojure-mode-extra-font-locking)
   ;; the package already font-locks `clojure-built-in-vars' and
@@ -211,7 +213,7 @@ If INSERT-BEFORE is non-nil, insert before the form, otherwise afterwards."
             (lambda ()
               (setq-local jit-lock-defer-time 0.25)
               (setq-local jit-lock-stealth-time nil)))
-  (setq!
+  (setopt
    cider-edit-jack-in-command t
    cider-auto-select-test-report-buffer nil
    cider-repl-buffer-size-limit 1048576
@@ -242,7 +244,7 @@ If INSERT-BEFORE is non-nil, insert before the form, otherwise afterwards."
   ;;    "(do (require '[clj-reload.core :as reload]) (reload/reload))"))
 
   ;; status h/deftest-sub
-  (setq! +cider-test-defining-forms '("deftest" "defspec" "deftest-sub"))
+  (setopt +cider-test-defining-forms '("deftest" "defspec" "deftest-sub"))
 
   (defadvice! +cider-find-var (&optional arg var line)
     :before #'cider-find-var
@@ -459,7 +461,7 @@ creates a new one. Don't unnecessarily bother the user."
      ("walk" . "clojure.walk")
      ("zip" . "clojure.zip")
      ("mustache" . "cljstache.core")))
-  (setq!
+  (setopt
    cljr-clojure-test-declaration "[clojure.test :as t]"
    cljr-cljc-clojure-test-declaration "#?(:clj [clojure.test :as t]
 :cljs [cljs.test :as t :include-macros])"))

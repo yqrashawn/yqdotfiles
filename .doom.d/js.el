@@ -3,10 +3,10 @@
 (use-package! jest
   :commands (jest-popup)
   :init
-  (setq! jest-executable "yarn test")
+  (setopt jest-executable "yarn test")
   (after! evil-collection
-    (pushnew! evil-collection-mode-list 'jest-mode))
-  (pushnew! evil-normal-state-modes 'jest-mode)
+    (cl-pushnew 'jest-mode evil-collection-mode-list :test #'equal))
+  (cl-pushnew 'jest-mode evil-normal-state-modes :test #'equal)
   :config
   (defadvice! +jest--project-root (orig-fn)
     :around #'jest--project-root
@@ -80,11 +80,11 @@
   (setq-hook! '(rjsx-mode-hook js2-mode-hook js-mode-hook typescript-mode-hook)
     +format-with-lsp nil)
 
-  (setq! lsp-clients-typescript-log-verbosity "off"
-         lsp-clients-typescript-server-args '("--stdio"
-                                              "--log-level"
-                                              "1")
-         lsp-clients-deno-enable-unstable t)
+  (setopt lsp-clients-typescript-log-verbosity "off"
+          lsp-clients-typescript-server-args '("--stdio"
+                                               "--log-level"
+                                               "1")
+          lsp-clients-deno-enable-unstable t)
   (let ((vsintel (car (seq-filter
                        (lambda (s) (string-match-p "visualstudioexptteam\.vscodeintellicode-" s))
                        (directory-files (expand-file-name "~/.vscode/extensions/")))))
@@ -92,14 +92,14 @@
                              (lambda (s) (string-match-p "asvetliakov\.snapshot-tools-" s))
                              (directory-files (expand-file-name "~/.vscode/extensions/"))))))
     (when vsintel
-      (setq! lsp-clients-typescript-plugins
-             (vector
-              (list
-               :name "@vsintellicode/typescript-intellicode-plugin"
-               :location vsintel)
-              (list
-               :name "@snapshot-tools/typescript-snapshots-plugin"
-               :location vsintel)))))
+      (setopt lsp-clients-typescript-plugins
+              (vector
+               (list
+                :name "@vsintellicode/typescript-intellicode-plugin"
+                :location vsintel)
+               (list
+                :name "@snapshot-tools/typescript-snapshots-plugin"
+                :location vsintel)))))
 
   ;; (defadvice! +lsp--get-buffer-diagnostics (orig-fn)
   ;;   :around #'lsp--get-buffer-diagnostics
@@ -202,7 +202,7 @@
          (jtsx-typescript-mode . hs-minor-mode))
   :init
   ;; Optional customizations
-  (setq!
+  (setopt
    typescript-ts-mode-indent-offset 2
    ;; js-indent-level 2
    ;; jtsx-switch-indent-offset 0
@@ -262,10 +262,10 @@
   :after lsp-mode
   :init
   (require 'rx)
-  (setq! lsp-biome-active-file-types
-         (list (rx "." (or "tsx" "jsx" "ts" "js" "mts" "mjs" "cts" "cjs"
-                           "json" "jsonc" "css")
-                   eos)))
+  (setopt lsp-biome-active-file-types
+          (list (rx "." (or "tsx" "jsx" "ts" "js" "mts" "mjs" "cts" "cjs"
+                            "json" "jsonc" "css")
+                    eos)))
   :config
   (defun +lsp-biome-active-hook ()
     (setq-local apheleia-formatter '(biome)))

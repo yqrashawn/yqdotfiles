@@ -839,7 +839,7 @@ _b_ranch _j_next _k_prev _h_up
   (interactive)
   (require 'f)
   (require 's)
-  (when IS-MAC
+  (when (featurep :system 'macos)
     (let* ((latest-device (+latest-modified-dir "~/Library/Developer/CoreSimulator/Devices/"
                                                 (lambda (dirname)
                                                   (s-matches? "[A-Z0-9]\\{8\\}-[A-Z0-9]\\{4\\}-[A-Z0-9]\\{4\\}-[A-Z0-9]\\{4\\}-[A-Z0-9]\\{12\\}$" dirname))))
@@ -855,7 +855,7 @@ _b_ranch _j_next _k_prev _h_up
   (interactive)
   (require 'f)
   (require 's)
-  (when IS-MAC
+  (when (featurep :system 'macos)
     (let* ((latest-device (+latest-modified-dir "~/Library/Developer/CoreSimulator/Devices/"
                                                 (lambda (dirname)
                                                   (s-matches? "[A-Z0-9]\\{8\\}-[A-Z0-9]\\{4\\}-[A-Z0-9]\\{4\\}-[A-Z0-9]\\{4\\}-[A-Z0-9]\\{12\\}$" dirname))))
@@ -871,7 +871,7 @@ _b_ranch _j_next _k_prev _h_up
   (interactive)
   (require 'f)
   (require 's)
-  (when IS-MAC
+  (when (featurep :system 'macos)
     (let* ((latest-device (+latest-modified-dir "~/Library/Developer/CoreSimulator/Devices/"
                                                 (lambda (dirname)
                                                   (s-matches? "[A-Z0-9]\\{8\\}-[A-Z0-9]\\{4\\}-[A-Z0-9]\\{4\\}-[A-Z0-9]\\{4\\}-[A-Z0-9]\\{12\\}$" dirname))))
@@ -898,7 +898,7 @@ _b_ranch _j_next _k_prev _h_up
   (require 'magit)
   (require 'magit-autorevert)
   (if magit-refresh-verbose
-      (progn (setq!
+      (progn (setopt
               magit-refresh-status-buffer t
               magit-refresh-verbose nil
               auto-revert-buffer-list-filter nil
@@ -913,11 +913,11 @@ _b_ranch _j_next _k_prev _h_up
               magit-section-visibility-indicator '(magit-fringe-bitmap> . magit-fringe-bitmapv)
               magit-revision-use-hash-sections 'quicker
               magit-diff-expansion-threshold 20)
-             (pushnew! vc-handled-backends 'Git)
+             (cl-pushnew 'Git vc-handled-backends :test #'equal)
              (add-hook! 'magit-refs-sections-hook 'magit-insert-tags)
              (add-hook! 'server-switch-hook 'magit-commit-diff)
              (message "exit magit highperf"))
-    (progn (setq!
+    (progn (setopt
             magit-refresh-status-buffer nil
             magit-refresh-verbose t
             auto-revert-buffer-list-filter 'magit-auto-revert-repository-buffer-p
@@ -936,7 +936,7 @@ _b_ranch _j_next _k_prev _h_up
            (cl-callf2 delq 'Git vc-handled-backends)
            (remove-hook! 'magit-refs-sections-hook 'magit-insert-tags)
            (remove-hook! 'server-switch-hook 'magit-commit-diff)
-           (setq! magit-git-debug nil)
+           (setopt magit-git-debug nil)
            (message "enter magit highperf"))))
 
 ;;;###autoload

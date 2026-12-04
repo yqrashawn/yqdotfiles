@@ -3,7 +3,7 @@
 ;;; lispy
 (el-patch-feature lispy)
 (after! lispy
-  (setq! lispy-close-quotes-at-end-p nil
+  (setopt lispy-close-quotes-at-end-p nil
     lispy-eval-display-style 'overlay)
 
   (defadvice! +lispy-tab (orig-fn)
@@ -105,13 +105,13 @@ Instead keep them, with a newline after each comment."
       (remove-hook! 'completion-at-point-functions :local 'lispy-clojure-complete-at-point))))
 
 (after! semantic
-  (setq! semanticdb-find-default-throttle '(file local project omniscience recursive)))
+  (setopt semanticdb-find-default-throttle '(file local project omniscience recursive)))
 
 ;;; lispyville
 (use-package! lispyville
   :defer t
   :init
-  (setq! lispyville-motions-put-into-special t)
+  (setopt lispyville-motions-put-into-special t)
   (setq lispyville-key-theme '(c-w
                                 operators
                                 prettify
@@ -139,14 +139,14 @@ Instead keep them, with a newline after each comment."
   :defer t
   ;; :hook (emacs-lisp-mode clojure-mode clojurescript-mode)
   :init
-  (setq! parinfer-rust-preferred-mode "paren"
+  (setopt parinfer-rust-preferred-mode "paren"
     parinfer-rust-check-before-enable nil))
 
 ;;; symex
 (use-package! symex
   :commands (symex-mode-interface symex-evaluate)
   :init
-  (setq! symex-modal-backend 'evil)
+  (setopt symex-modal-backend 'evil)
   (global-set-key (kbd "s-;") #'symex-mode-interface)
   ;; defined here so ESC in a lispy buffer still loads symex on first use
   (defadvice! +evil-force-normal-state (orig)
@@ -157,8 +157,8 @@ Instead keep them, with a newline after each comment."
         (symex-mode-interface))
       (t (funcall orig))))
   :config
-  (setq! symex-lisp-modes +lispy-modes)
-  (setq! symex--user-evil-keyspec
+  (setopt symex-lisp-modes +lispy-modes)
+  (setopt symex--user-evil-keyspec
     '(("j" . symex-go-forward)
        ("k" . symex-go-backward)
        ("l" . symex-go-up)
@@ -185,7 +185,7 @@ Instead keep them, with a newline after each comment."
   (put 'cursor 'evil-symex-color (face-background 'highlight))
   (defun +evil-symex-cursor-fn ()
     (evil-set-cursor-color (get 'cursor 'evil-symex-color)))
-  (setq! evil-symex-state-cursor '+evil-symex-cursor-fn)
+  (setopt evil-symex-state-cursor '+evil-symex-cursor-fn)
 
   ;; toggle lispy-mode
   (defun +symex-mode-interface ()

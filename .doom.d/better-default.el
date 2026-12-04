@@ -1,98 +1,101 @@
 ;;; better-defaults.el -*- lexical-binding: t; -*-
 
-(pushnew! global-hl-line-modes 'dired-mode 'occur-mode 'grep-mode)
+(dolist (v (list 'dired-mode
+                 'occur-mode
+                 'grep-mode))
+  (cl-pushnew v global-hl-line-modes :test #'equal))
 (cl-callf2 delq 'prog-mode global-hl-line-modes)
-(setq! kmacro-ring-max 8
-       gc-cons-percentage 0.2
-       use-short-answers t
-       max-specpdl-size 10000
-       max-lisp-eval-depth 10000
-       save-interprogram-paste-before-kill nil
-       save-silently t
-       echo-keystrokes 1e-6
-       split-window-keep-point t
-       require-final-newline nil
-       mode-require-final-newline nil
-       confirm-kill-processes nil
-       browse-url-generic-program "open"
-       ;; browse-url-browser-function #'eww-browse-url
-       ;; browse-url-secondary-browser-function #'browse-url-default-browser
-       browse-url-secondary-browser-function #'eww-browse-url
-       make-backup-files nil
-       mac-command-modifier 'super
-       mac-right-command-modifier 'super
-       mac-option-modifier 'meta
-       mac-right-option-modifier 'meta
+(setopt kmacro-ring-max 8
+        gc-cons-percentage 0.2
+        use-short-answers t
+        max-specpdl-size 10000
+        max-lisp-eval-depth 10000
+        save-interprogram-paste-before-kill nil
+        save-silently t
+        echo-keystrokes 1e-6
+        split-window-keep-point t
+        require-final-newline nil
+        mode-require-final-newline nil
+        confirm-kill-processes nil
+        browse-url-generic-program "open"
+        ;; browse-url-browser-function #'eww-browse-url
+        ;; browse-url-secondary-browser-function #'browse-url-default-browser
+        browse-url-secondary-browser-function #'eww-browse-url
+        make-backup-files nil
+        mac-command-modifier 'super
+        mac-right-command-modifier 'super
+        mac-option-modifier 'meta
+        mac-right-option-modifier 'meta
 
-       ;; scroll
-       hscroll-margin 5
-       hscroll-step 0
-       ;; Emacs spends too much effort recentering the screen if you scroll the
-       ;; cursor more than N lines past window edges (where N is the settings of
-       ;; `scroll-conservatively'). This is especially slow in larger files
-       ;; during large-scale scrolling commands. If kept over 100, the window is
-       ;; never automatically recentered.
-       scroll-conservatively 0
-       scroll-margin 0
-       scroll-preserve-screen-position nil
-       ;; Reduce cursor lag by a tiny bit by not auto-adjusting `window-vscroll'
-       ;; for tall lines.
-       auto-window-vscroll nil
-       ;; mouse
-       mouse-wheel-scroll-amount '(2 ((shift) . hscroll))
-       mouse-wheel-scroll-amount-horizontal 2
-       confirm-kill-emacs nil
-       url-proxy-services nil
-       blink-matching-paren t
-       ;; blink-matching-paren 'jump
-       blink-matching--overlay (let ((ol (make-overlay (point) (point) nil t)))
-                                 (overlay-put ol 'face 'custom-invalid)
-                                 (delete-overlay ol)
-                                 ol)
-       ispell-dictionary "en_US"
-       ispell-personal-dictionary (if (file-exists-p "~/Dropbox/sync/personal_dict")
-                                      "~/Dropbox/sync/personal_dict")
-       dired-quick-sort-suppress-setup-warning t
-       insert-directory-program "/run/current-system/sw/bin/ls"
-       comint-buffer-maximum-size 100000
-       package-native-compile t)
+        ;; scroll
+        hscroll-margin 5
+        hscroll-step 0
+        ;; Emacs spends too much effort recentering the screen if you scroll the
+        ;; cursor more than N lines past window edges (where N is the settings of
+        ;; `scroll-conservatively'). This is especially slow in larger files
+        ;; during large-scale scrolling commands. If kept over 100, the window is
+        ;; never automatically recentered.
+        scroll-conservatively 0
+        scroll-margin 0
+        scroll-preserve-screen-position nil
+        ;; Reduce cursor lag by a tiny bit by not auto-adjusting `window-vscroll'
+        ;; for tall lines.
+        auto-window-vscroll nil
+        ;; mouse
+        mouse-wheel-scroll-amount '(2 ((shift) . hscroll))
+        mouse-wheel-scroll-amount-horizontal 2
+        confirm-kill-emacs nil
+        url-proxy-services nil
+        blink-matching-paren t
+        ;; blink-matching-paren 'jump
+        blink-matching--overlay (let ((ol (make-overlay (point) (point) nil t)))
+                                  (overlay-put ol 'face 'custom-invalid)
+                                  (delete-overlay ol)
+                                  ol)
+        ispell-dictionary "en_US"
+        ispell-personal-dictionary (if (file-exists-p "~/Dropbox/sync/personal_dict")
+                                       "~/Dropbox/sync/personal_dict")
+        dired-quick-sort-suppress-setup-warning t
+        insert-directory-program "/run/current-system/sw/bin/ls"
+        comint-buffer-maximum-size 100000
+        package-native-compile t)
 
 (after! recentf
-  (setq! recentf-keep '(recentf-keep-default-predicate tramp-tramp-file-p)
-         recentf-max-saved-items 2000))
+        (setopt recentf-keep '(recentf-keep-default-predicate tramp-tramp-file-p)
+                recentf-max-saved-items 2000))
 
-(pushnew! auto-mode-alist '("\\.gitconfig.*\\'" . gitconfig-mode))
-(pushnew! auto-mode-alist '("\\.gitignore.*\\'" . gitignore-mode))
-(pushnew! auto-mode-alist '("\\.git/info/exclude\\'" . gitignore-mode))
+(cl-pushnew '("\\.gitconfig.*\\'" . gitconfig-mode) auto-mode-alist :test #'equal)
+(cl-pushnew '("\\.gitignore.*\\'" . gitignore-mode) auto-mode-alist :test #'equal)
+(cl-pushnew '("\\.git/info/exclude\\'" . gitignore-mode) auto-mode-alist :test #'equal)
 
 (add-hook! 'delete-terminal-functions (recentf-save-list))
 
 (use-package! git-link
   :commands (git-link git-link-commit git-link-homepage)
   :init
-  (setq! git-link-use-commit t))
+  (setopt git-link-use-commit t))
 
 (use-package! rg
   :commands (rg rg-literal rg-dwim rg-project)
   :config
-  (pushnew! rg-custom-type-aliases '("js" . "*.js *.jsx *.ts *.tsx *.mjs *.cjs"))
+  (cl-pushnew '("js" . "*.js *.jsx *.ts *.tsx *.mjs *.cjs") rg-custom-type-aliases :test #'equal)
   (defadvice! +rg (&rest _)
     :after #'rg (switch-to-buffer-other-window "*rg*")))
 
-(setq! rotate-text-words
-       '(("with" "height")
-         ("left" "right" "top" "bottom")
-         ("next" "previous")
-         ("enabled" "disabled")
-         ("enable" "disable")
-         ("max" "min")
-         ("bind" "unbind")
-         ("local" "global")
-         ("increment" "decrement")
-         ("yes" "no")
-         ("true" "false")
-         ("add" "delete" "create" "remove" "get")
-         ("safe" "unsafe" "danger")))
+(setopt rotate-text-words
+        '(("with" "height")
+          ("left" "right" "top" "bottom")
+          ("next" "previous")
+          ("enabled" "disabled")
+          ("enable" "disable")
+          ("max" "min")
+          ("bind" "unbind")
+          ("local" "global")
+          ("increment" "decrement")
+          ("yes" "no")
+          ("true" "false")
+          ("add" "delete" "create" "remove" "get")
+          ("safe" "unsafe" "danger")))
 
 (use-package! string-inflection
   :commands (string-inflection-all-cycle))
@@ -103,9 +106,9 @@
 (use-package side-notes
   :defer t
   :init
-  (setq! side-notes-file "notes.side.org"
-         side-notes-display-alist '((side . right)
-                                    (window-width . 1000))))
+  (setopt side-notes-file "notes.side.org"
+          side-notes-display-alist '((side . right)
+                                     (window-width . 1000))))
 
 (use-package explain-pause-mode :defer t)
 
@@ -158,12 +161,14 @@
 
 
 ;;; +word-wrap
-(setq! +word-wrap-fill-style 'soft
-       ;; for line number
-       ;; https://codeberg.org/joostkremers/visual-fill-column/issues/4#issuecomment-416571
-       visual-fill-column-width 90
-       fill-column 80)
-(pushnew! +word-wrap-disabled-modes 'minibuffer-mode 'notmuch-search-mode)
+(setopt +word-wrap-fill-style 'soft
+        ;; for line number
+        ;; https://codeberg.org/joostkremers/visual-fill-column/issues/4#issuecomment-416571
+        visual-fill-column-width 90
+        fill-column 80)
+(dolist (v (list 'minibuffer-mode
+                 'notmuch-search-mode))
+  (cl-pushnew v +word-wrap-disabled-modes :test #'equal))
 
 ;; only text-like buffers (org/markdown/gptel derive from text-mode); the
 ;; global mode also wrapped every large code buffer.
@@ -200,11 +205,11 @@
 (use-package! ix
   :commands (ix)
   :config
-  (setq! ix-user "yq"
-         ix-token (-> (auth-source-search :host "ix.io"
-                                          :user "yq")
-                      car
-                      (plist-get :secret))))
+  (setopt ix-user "yq"
+          ix-token (-> (auth-source-search :host "ix.io"
+                                           :user "yq")
+                       car
+                       (plist-get :secret))))
 
 ;; (use-package! fancy-dabbre
 ;;   :hook (doom-first-input . global-fancy-dabbrev-mode)
@@ -259,7 +264,7 @@ A prefix arg reverses this operation."
   (advice-remove #'wgrep-finish-edit #'+popup-close-a))
 
 ;; (setq! xref-search-program 'rg)
-(setq! xref-search-program 'ugrep)
+(setopt xref-search-program 'ugrep)
 
 (add-hook! 'after-save-hook 'executable-make-buffer-file-executable-if-script-p)
 (setq frame-title-format '("%b"))
@@ -389,7 +394,7 @@ or args is absent (restricted daemons with only comm)."
     (apply fn args)))
 
 (after! dirvish
-  (setq! dirvish-preview-dispatchers '()))
+  (setopt dirvish-preview-dispatchers '()))
 
 ;; (after! dirvish
 ;;   (setq!
@@ -407,21 +412,21 @@ or args is absent (restricted daemons with only comm)."
 ;;     (mapc #'kill-buffer (doom-buffers-in-mode 'dirvish-mode)))
 ;;   (require 'dirvish-vc))
 
-(setq! image-use-external-converter t)
+(setopt image-use-external-converter t)
 
 (use-package! vterm
   :defer t
   :init
-  (setq! vterm-buffer-name-string "*vterm %s*"))
+  (setopt vterm-buffer-name-string "*vterm %s*"))
 
 (use-package! textsize
   :defer t
   ;; :hook (doom-first-file . textsize-mode)
   :init
-  (setq! textsize-default-points 18))
+  (setopt textsize-default-points 18))
 
 (after! dired
-  (setq! dired-listing-switches "-l --all --human-readable --time-style=long-iso --no-group --sort=time -v --group-directories-first"))
+  (setopt dired-listing-switches "-l --all --human-readable --time-style=long-iso --no-group --sort=time -v --group-directories-first"))
 
 (add-hook! dired-mode #'dired-async-mode)
 
@@ -464,16 +469,16 @@ This function could be in the list `comint-output-filter-functions'."
                 ibuffer-formats)))
 
 (after! hippie-exp
-  (setq! hippie-expand-try-functions-list
-         '(try-complete-file-name-partially
-           try-complete-file-name
-           try-expand-all-abbrevs
-           try-expand-dabbrev-visible
-           try-expand-dabbrev
-           try-expand-dabbrev-all-buffers
-           try-expand-dabbrev-from-kill
-           try-complete-lisp-symbol-partially
-           try-complete-lisp-symbol)))
+        (setopt hippie-expand-try-functions-list
+                '(try-complete-file-name-partially
+                  try-complete-file-name
+                  try-expand-all-abbrevs
+                  try-expand-dabbrev-visible
+                  try-expand-dabbrev
+                  try-expand-dabbrev-all-buffers
+                  try-expand-dabbrev-from-kill
+                  try-complete-lisp-symbol-partially
+                  try-complete-lisp-symbol)))
 
 (use-package! detached
   :hook (doom-first-input . detached-init)
@@ -496,19 +501,19 @@ This function could be in the list `comint-output-filter-functions'."
     :after #'detached-rerun-session
     (detached-kill-session session t))
 
-  (setq! async-shell-command-display-buffer nil
-         detached-show-session-context t
-         detached-command-format '(:width 50 :padding 4 :function detached-command-str)
-         detached-metadata-annotators-alist '((branch . detached--metadata-git-branch))
-         detached-list-config
-         `((:name "Command" :function detached-list--command-str :length 30)
-           (:name "Status" :function detached-list--status-str :length 10)
-           (:name "Host" :function detached--host-str :length 10 :face detached-host-face)
-           (:name "Directory" :function detached--working-dir-str :length 30 :face detached-working-dir-face)
-           (:name "Metadata" :function detached--metadata-str :length 30 :face detached-metadata-face)
-           (:name "Duration" :function detached--duration-str :length 10 :face detached-duration-face)
-           (:name "Created" :function detached--creation-str :length 20 :face detached-creation-face))
-         detached-notification-function #'+detached-state-transition-notifications-message)
+  (setopt async-shell-command-display-buffer nil
+          detached-show-session-context t
+          detached-command-format '(:width 50 :padding 4 :function detached-command-str)
+          detached-metadata-annotators-alist '((branch . detached--metadata-git-branch))
+          detached-list-config
+          `((:name "Command" :function detached-list--command-str :length 30)
+            (:name "Status" :function detached-list--status-str :length 10)
+            (:name "Host" :function detached--host-str :length 10 :face detached-host-face)
+            (:name "Directory" :function detached--working-dir-str :length 30 :face detached-working-dir-face)
+            (:name "Metadata" :function detached--metadata-str :length 30 :face detached-metadata-face)
+            (:name "Duration" :function detached--duration-str :length 10 :face detached-duration-face)
+            (:name "Created" :function detached--creation-str :length 20 :face detached-creation-face))
+          detached-notification-function #'+detached-state-transition-notifications-message)
   (set-popup-rule! "^\\*detached-session-output\\*" :side 'right :size 0.4 :vslot 97 :quit t)
   (set-popup-rule! "^\\*detached-list\\*" :side 'right :size 0.6 :vslot 98 :quit t)
   (set-popup-rule! "^\\*Detached Shell Command\\*.*" :side 'right :size 0.35 :vslot 98 :quit t)
@@ -668,7 +673,7 @@ used in the POST request made to the LanguageTool server."
   :defer t
   ;; :hook ((org-mode markdown-mode rst-mode asciidoc-mode latex-mode LaTeX-mode) . languagetool-server-mode)
   :init
-  (setq!
+  (setopt
    languagetool-api-key "foo"
    languagetool-username user-mail-address
    languagetool-server-url "https://api.languagetoolplus.com"
@@ -707,19 +712,18 @@ used in the POST request made to the LanguageTool server."
          :geometry window-geometry)))))
 
 
-(setq! consult-tramp-method "sshx"
-       ;; tramp-ssh-controlmaster-options
-       ;; "-o ControlMaster=auto -o ControlPath=tramp.%%C -o ControlPersist=600"
-       )
+(setopt consult-tramp-method "sshx"
+        ;; tramp-ssh-controlmaster-options
+        ;; "-o ControlMaster=auto -o ControlPath=tramp.%%C -o ControlPersist=600"
+        )
 
 (after! tramp
   (dolist (host '("studio" "mbpi" "mini" "mbp"))
-    (pushnew! tramp-connection-properties
-              (list
+    (cl-pushnew (list
                (regexp-quote (format "/sshx:%s" host))
-               "remote-shell" "/etc/profiles/per-user/yqrashawn/bin/zsh"))))
+               "remote-shell" "/etc/profiles/per-user/yqrashawn/bin/zsh") tramp-connection-properties :test #'equal)))
 
-(pushnew! vc-directory-exclusion-list "node_modules")
+(cl-pushnew "node_modules" vc-directory-exclusion-list :test #'equal)
 
 (after! osx-trash
   (defadvice! +osx-trash-move-file-to-trash (orig-fn file-name)
@@ -735,8 +739,7 @@ used in the POST request made to the LanguageTool server."
             (error "Failed to trash %S: %S" file-name (buffer-string))))))))
 
 (after! recentf
-  (pushnew! recentf-exclude "^/nix" ;; #'file-remote-p "^/ssh:"
-            ))
+  (cl-pushnew "^/nix" recentf-exclude :test #'equal))
 
 (use-package shrface
   :defer t
@@ -757,8 +760,8 @@ used in the POST request made to the LanguageTool server."
 (use-package! pinentry
   :hook (doom-after-init . pinentry-start)
   :init
-  (setq! epg-pinentry-mode 'loopback
-         epg-gpg-home-directory (expand-file-name "~/.gnupg"))
+  (setopt epg-pinentry-mode 'loopback
+          epg-gpg-home-directory (expand-file-name "~/.gnupg"))
   ;; (setq! epg-debug t)
   :config
   ;; Async: gpg-connect-agent has no read timeout, so a wedged agent would
@@ -776,16 +779,16 @@ used in the POST request made to the LanguageTool server."
   )
 
 (after! time
-  (setq! zoneinfo-style-world-list
-         '(("America/Los_Angeles" "LA")
-           ("America/New_York" "New York")
-           ("UTC" "UTC")
-           ("Europe/London" "London")
-           ("Europe/Paris" "Paris")
-           ("Asia/Calcutta" "Bangalore")
-           ("Asia/Ho_Chi_Minh" "Vietnam")
-           ("Asia/Shanghai" "Beijing")
-           ("Asia/Tokyo" "Tokyo"))))
+        (setopt zoneinfo-style-world-list
+                '(("America/Los_Angeles" "LA")
+                  ("America/New_York" "New York")
+                  ("UTC" "UTC")
+                  ("Europe/London" "London")
+                  ("Europe/Paris" "Paris")
+                  ("Asia/Calcutta" "Bangalore")
+                  ("Asia/Ho_Chi_Minh" "Vietnam")
+                  ("Asia/Shanghai" "Beijing")
+                  ("Asia/Tokyo" "Tokyo"))))
 
 ;; (use-package! org-ai
 ;;   :commands (org-ai-mode org-ai-global-mode)
@@ -862,11 +865,11 @@ If `DEVICE-NAME' is provided, it will be used instead of prompting the user."
   :commands (whisper-run whisper-file)
   :init
   (defun +whisper-default-lang-model ()
-    (setq! whisper-model "medium.en"
-           whisper-language "en"))
+    (setopt whisper-model "medium.en"
+            whisper-language "en"))
   (defun +whisper-zh-lang-model ()
-    (setq! whisper-model "large-v3"
-           whisper-language "zh"))
+    (setopt whisper-model "large-v3"
+            whisper-language "zh"))
   :config
   (require 'cl-extra)
   (require 'subr-x)
@@ -875,27 +878,27 @@ If `DEVICE-NAME' is provided, it will be used instead of prompting the user."
       (thread-first (buffer-string)
                     (string-trim "\"" "\"")
                     (string-trim))))
-  (setq! whisper-use-threads
-         (thread-first "sysctl -n hw.ncpu"
-                       (shell-command-to-string)
-                       (string-trim)
-                       (cl-parse-integer)
-                       (- 2)))
+  (setopt whisper-use-threads
+          (thread-first "sysctl -n hw.ncpu"
+                        (shell-command-to-string)
+                        (string-trim)
+                        (cl-parse-integer)
+                        (- 2)))
   (defadvice! +whisper--ffmpeg-input-device (&optional arg)
     :before #'whisper-run
     (unless whisper--ffmpeg-input-device
       (call-interactively 'rk/select-default-audio-device)))
-  (setq! whisper-install-directory (expand-file-name "~/.cache/"))
+  (setopt whisper-install-directory (expand-file-name "~/.cache/"))
   (+whisper-zh-lang-model)
   (+whisper-default-lang-model))
 
 (use-package! chatgpt-shell
   :commands (chatgpt-shell-prompt-compose chatgpt-shell-prompt)
   :init
-  (setq! chatgpt-shell-openai-key +open-ai-api-key
-         chatgpt-shell-model-temperature 0.6)
+  (setopt chatgpt-shell-openai-key +open-ai-api-key
+          chatgpt-shell-model-temperature 0.6)
   :config
-  (pushnew! chatgpt-shell-language-mapping '(("javascript". "jsx"))))
+  (cl-pushnew '(("javascript". "jsx")) chatgpt-shell-language-mapping :test #'equal))
 
 (use-package! memoize
   :defer t
@@ -932,12 +935,12 @@ If `DEVICE-NAME' is provided, it will be used instead of prompting the user."
     (executable-find "kitty")
     cmd)))
 
-(setq! +buffer-terminator-buffer-file-name-kill-list
-       '("^/private/tmp/emacsclient\."))
+(setopt +buffer-terminator-buffer-file-name-kill-list
+        '("^/private/tmp/emacsclient\."))
 
-(setq! +buffer-terminator-buffer-name-kill-list
-       '("^\*Dirvish-preview"
-         "^\*Embark Export:"))
+(setopt +buffer-terminator-buffer-name-kill-list
+        '("^\*Dirvish-preview"
+          "^\*Embark Export:"))
 
 (defun +buffer-visible-in-persp-p (buffer &optional persp-name)
   "Check if BUFFER is visible in any window of the perspective PERSP."
@@ -970,7 +973,7 @@ If `DEVICE-NAME' is provided, it will be used instead of prompting the user."
 (use-package! buffer-terminator
   :hook (doom-first-file . buffer-terminator-mode)
   :config
-  (setq!
+  (setopt
    buffer-terminator-rules-alist
    '((call-function . +buffer-terminator-pred)
      ;; Retain special buffers (DO NOT REMOVE).
@@ -1052,7 +1055,7 @@ If `DEVICE-NAME' is provided, it will be used instead of prompting the user."
   :defer t
   ;; :hook (doom-first-file . enable-global-smudge-remote-mode)
   :init
-  (setq! smudge-player-use-transient-map t)
+  (setopt smudge-player-use-transient-map t)
   (defadvice! +smudge-api-oauth2-auth
     (_orig-fn auth-url token-url client-id client-secret &optional scope state redirect-uri)
     :around #'smudge-api-oauth2-auth
@@ -1259,4 +1262,4 @@ Targets `vimmish-fold', `hideshow', `ts-fold' and `outline' folds."
             (string= "studio.local"))
     (setenv "DOCKER_HOST" "tcp://mini.local:2375")))
 
-(setq! vterm-copy-mode-remove-fake-newlines t)
+(setopt vterm-copy-mode-remove-fake-newlines t)

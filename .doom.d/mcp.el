@@ -205,7 +205,7 @@ none of these servers, rather than a void-variable taking mcp.el down.")
   (let ((f (expand-file-name "~/.cbm-runtime")))
     (unless (f-exists? f)
       (f-mkdir f)))
-  (setq!
+  (setopt
     mcp-hub-servers
     `(
        ;; ("palywright" .
@@ -480,7 +480,7 @@ none of these servers, rather than a void-variable taking mcp.el down.")
 (use-package! mcp-server-lib
   :defer t
   :init
-  (setq! mcp-server-lib-http-port 18684
+  (setopt mcp-server-lib-http-port 18684
     ;; Loopback only, and no CORS: see +mcp-server-lib-http-local-only-a.
     mcp-server-lib-http-host "127.0.0.1"
     mcp-server-lib-http-cors-enabled nil
@@ -490,7 +490,7 @@ none of these servers, rather than a void-variable taking mcp.el down.")
   ;; directory exactly; roots only declare which directories the client may
   ;; work in, with no spec'd ordering; the workspace root is ambient Emacs
   ;; state that has nothing to do with the caller.
-  (setq! mcp-server-lib-default-directory-function
+  (setopt mcp-server-lib-default-directory-function
     (defun +mcp-server-lib-default-directory-function (session-id)
       (or
         mcp-server-lib--request-cwd

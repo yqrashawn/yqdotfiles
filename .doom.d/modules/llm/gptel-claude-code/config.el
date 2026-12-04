@@ -48,10 +48,10 @@
 (use-package! gptel-claude-code
   :after gptel
   :init
-  (setq! gptel-claude-code-skip-permissions t
-         gptel-claude-code-include-tool-calls nil)
+  (setopt gptel-claude-code-skip-permissions t
+          gptel-claude-code-include-tool-calls nil)
   :config
-  (setq!
+  (setopt
    gptel-claude-code-backend
    (gptel-make-claude-code "Claude Code"
      :models gptel--claude-code-models

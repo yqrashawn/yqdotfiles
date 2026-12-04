@@ -13,7 +13,7 @@
   (defun +notmuch-get-sync-command ()
     "custom notmuch sync command"
     (expand-file-name "~/local/bin/syncmail"))
-  (setq!
+  (setopt
    mm-text-html-renderer 'w3m-standalone
    sendmail-program (executable-find "msmtp")
    send-mail-function 'smtpmail-send-it

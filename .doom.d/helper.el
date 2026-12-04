@@ -9,7 +9,7 @@
 
 (defalias 'prn #'print)
 
-(setq! +lispy-modes '(cider-repl-mode
+(setopt +lispy-modes '(cider-repl-mode
                       clojure-mode
                       clojurec-mode
                       clojurescript-mode
@@ -40,11 +40,11 @@
                       dune-mode
                       lfe-mode))
 
-(setq! +clojure-modes '(clojure-mode
+(setopt +clojure-modes '(clojure-mode
                         clojurec-mode
                         clojurescript-mode))
 
-(setq! +clojure-modes-hooks '(clojure-mode-hook
+(setopt +clojure-modes-hooks '(clojure-mode-hook
                               clojurec-mode-hook
                               clojurescript-mode-hook))
 
@@ -306,8 +306,8 @@ Each file is opened (if not already) with `find-file-noselect` relative to
        "</env>"))
     b))
 
-(setq! ++fake-project-root
-       (file-truename "~/Library/CloudStorage/Dropbox/sync/fake-workspace/"))
+(setopt ++fake-project-root
+        (file-truename "~/Library/CloudStorage/Dropbox/sync/fake-workspace/"))
 
 (defvar ++gptel-request-workspace nil
   "The workspace that initiated the current gptel request.

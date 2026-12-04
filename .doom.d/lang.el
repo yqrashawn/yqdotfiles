@@ -12,26 +12,26 @@
   )
 (use-package! dotenv-mode :mode (("\\\.env\\..*\\\'" . dotenv-mode)))
 ;; (use-package! company-nginx :defer t)
-(pushnew! auto-mode-alist
-          '("\\.aspell\\.en\\.pws\\'" . conf-mode)
-          '("\\.meta\\'" . conf-mode)
-          '("\\manifest.webapp\\'" . json-mode)
-          '("\\.eslintrc\\'" . json-mode)
-          '("\\.swcrc\\'" . json-mode)
-          '("\\.babelrc\\'" . json-mode))
+(dolist (v (list '("\\.aspell\\.en\\.pws\\'" . conf-mode)
+                 '("\\.meta\\'" . conf-mode)
+                 '("\\manifest.webapp\\'" . json-mode)
+                 '("\\.eslintrc\\'" . json-mode)
+                 '("\\.swcrc\\'" . json-mode)
+                 '("\\.babelrc\\'" . json-mode)))
+  (cl-pushnew v auto-mode-alist :test #'equal))
 (use-package! crontab-mode :defer t)
 (use-package! jsonnet-mode :mode "\\.jsonnet\\'")
 
-(setq! lsp-use-plists t
-       lsp-auto-guess-root nil
-       lsp-copilot-enabled nil
-       lsp-eslint-multi-root t)
+(setopt lsp-use-plists t
+        lsp-auto-guess-root nil
+        lsp-copilot-enabled nil
+        lsp-eslint-multi-root t)
 
 (after! lsp-mode
   ;; https://github.com/emacs-lsp/lsp-mode/issues/3577#issuecomment-1709232622
   (delete 'lsp-terraform lsp-client-packages)
   ;; (cl-callf2 delq 'lsp-ui-mode lsp-mode-hook)
-  (setq!
+  (setopt
    lsp-completion-provider :none
    lsp-log-io nil
    lsp-copilot-enabled nil
@@ -52,22 +52,22 @@
    lsp-enable-file-watchers nil
    lsp-before-save-edits t
    lsp-lens-enable nil)
-  (pushnew! lsp-signature-auto-activate :after-completion)
-  (pushnew! lsp-file-watch-ignored-directories
-            "[/\\\\]coverage'"
-            "[/\\\\]lcov-report'"
-            "[/\\\\]\\.next\\'"
-            "[/\\\\]\\.wrangler\\'"
-            "[/\\\\]\\.log\\'"
-            "[/\\\\]\\.logs\\'"
-            "[/\\\\]\\storybook-static"
-            "[/\\\\]\\.storybook"
-            "[/\\\\]releases"
-            "[/\\\\]build'"
-            "[/\\\\]cljs-runtime"
-            "[/\\\\]dist"
-            "[/\\\\]__snapshots__'"
-            "[/\\\\]sp_"))
+  (cl-pushnew :after-completion lsp-signature-auto-activate :test #'equal)
+  (dolist (v (list "[/\\\\]coverage'"
+                   "[/\\\\]lcov-report'"
+                   "[/\\\\]\\.next\\'"
+                   "[/\\\\]\\.wrangler\\'"
+                   "[/\\\\]\\.log\\'"
+                   "[/\\\\]\\.logs\\'"
+                   "[/\\\\]\\storybook-static"
+                   "[/\\\\]\\.storybook"
+                   "[/\\\\]releases"
+                   "[/\\\\]build'"
+                   "[/\\\\]cljs-runtime"
+                   "[/\\\\]dist"
+                   "[/\\\\]__snapshots__'"
+                   "[/\\\\]sp_"))
+    (cl-pushnew v lsp-file-watch-ignored-directories :test #'equal)))
 
 (after! consult-lsp
   (defun +consult-lsp--diagnostics--transformer (file diag)
@@ -75,10 +75,10 @@
              (string= (or (lsp-get diag :source) "") "typescript")
              (s-contains? "Could not find a declaration file for module" (or (lsp-get diag :message) "")))
       (consult-lsp--diagnostics--transformer file diag)))
-  (setq! consult-lsp-diagnostics-transformer-function '+consult-lsp--diagnostics--transformer))
+  (setopt consult-lsp-diagnostics-transformer-function '+consult-lsp--diagnostics--transformer))
 
 (after! lsp-ui
-  (setq!
+  (setopt
    lsp-ui-sideline-enable nil
    lsp-ui-doc-show-with-cursor nil
    lsp-ui-imenu-auto-refresh t
@@ -102,7 +102,7 @@
 (use-package! inf-carp-mode
   :defer t
   :init
-  (setq! inf-carp-program (expand-file-name "~/Downloads/carp-v0.5.4-x86_64-macos/bin/carp"))
+  (setopt inf-carp-program (expand-file-name "~/Downloads/carp-v0.5.4-x86_64-macos/bin/carp"))
   :config
   (setenv "CARP_DIR" (expand-file-name "~/Downloads/carp-v0.5.4-x86_64-macos/")))
 
@@ -119,7 +119,7 @@
 (use-package! treesit-auto
   :hook (doom-first-file . global-treesit-auto-mode)
   :init
-  (setq! treesit-auto-install 'prompt)
+  (setopt treesit-auto-install 'prompt)
   :config
   (treesit-auto-add-to-auto-mode-alist 'all)
   ;; treesit-auto rebuilds major-mode-remap-alist on every set-auto-mode-0,
@@ -224,7 +224,7 @@ every other `json-parse-buffer' caller (gptel, MCP, jsonrpc) gets plain JSON.")
 (use-package treesit
   :defer t
   :init
-  (setq! +pair-chars (seq-map 'string-to-char '("(" ")" "<" ">" "{" "}" "[" "]")))
+  (setopt +pair-chars (seq-map 'string-to-char '("(" ")" "<" ">" "{" "}" "[" "]")))
   :config
   (after! expand-region
     (defadvice! +er/prepare-for-more-expansions-for-treesit-modes ()
@@ -239,7 +239,7 @@ every other `json-parse-buffer' caller (gptel, MCP, jsonrpc) gets plain JSON.")
 
 (use-package combobulate
   :init
-  (setq! combobulate-key-prefix "C-c o")
+  (setopt combobulate-key-prefix "C-c o")
   :hook ((python-ts-mode
           js-ts-mode
           html-ts-mode
@@ -304,8 +304,8 @@ every other `json-parse-buffer' caller (gptel, MCP, jsonrpc) gets plain JSON.")
   :mode (("\\.yaml$" . yaml-pro-ts-mode)))
 
 (after! treesit-fold
-  (pushnew! treesit-fold-range-alist
-            `(jtsx-tsx-mode . ,(treesit-fold-parsers-typescript))
-            `(jtsx-typescript-mode . ,(treesit-fold-parsers-typescript))
-            `(jtsx-javascript-mode . ,(treesit-fold-parsers-javascript))
-            `(jtsx-jsx-mode . ,(treesit-fold-parsers-javascript))))
+  (dolist (v (list `(jtsx-tsx-mode . ,(treesit-fold-parsers-typescript))
+                   `(jtsx-typescript-mode . ,(treesit-fold-parsers-typescript))
+                   `(jtsx-javascript-mode . ,(treesit-fold-parsers-javascript))
+                   `(jtsx-jsx-mode . ,(treesit-fold-parsers-javascript))))
+    (cl-pushnew v treesit-fold-range-alist :test #'equal)))

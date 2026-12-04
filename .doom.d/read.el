@@ -1,5 +1,5 @@
 ;;; read.el -*- lexical-binding: t; -*-
-(setq!
+(setopt
  shr-use-xwidgets-for-media t
  shr-discard-aria-hidden t
  shr-width 80
@@ -13,7 +13,7 @@
 (after! elfeed
   (require 'eww)
   (elfeed-set-timeout 36000)
-  (setq!
+  (setopt
    ;; necessary for https without a trust certificate
    elfeed-protocol-newsblur-maxpages 80
    ;; rmh-elfeed-org-files `(,(concat org-directory "elfeed.org"))
@@ -21,9 +21,9 @@
    elfeed-search-filter "+unread +P1"
    elfeed-search-trailing-width 10)
   (add-hook! 'elfeed-search-mode-hook 'elfeed-update)
-  (setq! elfeed-protocol-enabled-protocols '(newsblur)
-         elfeed-protocol-feeds `(("newsblur+https://yqrashawn@newsblur.com"
-                                  :use-authinfo t)))
+  (setopt elfeed-protocol-enabled-protocols '(newsblur)
+          elfeed-protocol-feeds `(("newsblur+https://yqrashawn@newsblur.com"
+                                   :use-authinfo t)))
   (elfeed-protocol-enable)
 
   ;; (load-file (expand-file-name "~/Dropbox/sync/elfeed.el"))
@@ -66,7 +66,7 @@
     (call-interactively orig-fn)))
 
 (after! evil
-  (pushnew! evil-emacs-state-modes 'elfeed-dashboard-mode))
+  (cl-pushnew 'elfeed-dashboard-mode evil-emacs-state-modes :test #'equal))
 
 (use-package! elfeed-dashboard
   :commands (elfeed-dashboard)

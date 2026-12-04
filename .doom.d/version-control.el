@@ -1,14 +1,14 @@
 ;;; version-control.el -*- lexical-binding: t; -*-
 
-(setq! vc-handled-backends '(Git))
+(setopt vc-handled-backends '(Git))
 (add-hook! 'doom-first-file-hook #'magit-wip-mode)
 
 (el-patch-feature magit-apply)
 
 (after! git-commit
-  (setq! git-commit-major-mode 'markdown-mode
-         git-commit-summary-max-length 75
-         git-commit-fill-column 75)
+        (setopt git-commit-major-mode 'markdown-mode
+                git-commit-summary-max-length 75
+                git-commit-fill-column 75)
   ;; git-commit-major-mode is markdown-mode, which drags in markdownlint;
   ;; a commit message is not a markdown document.
   (add-hook! 'git-commit-setup-hook
@@ -17,7 +17,7 @@
         (flycheck-mode -1)))))
 
 (after! magit
-  (setq!
+  (setopt
    magit-openpgp-default-signing-key "B198FB15EC5C13012E940B37E394C5D9A8E535A6"
    magit-fetch-modules-jobs 10
    magit-diff-expansion-threshold 20.0
@@ -56,7 +56,7 @@
   (after! forge
     (load! "forgeghp.el")
     (forgeghp-setup))
-  (pushnew! magit-no-confirm 'stage-all-changes)
+  (cl-pushnew 'stage-all-changes magit-no-confirm :test #'equal)
   (add-hook! 'magit-process-mode-hook #'++doom-apply-ansi-color-to-compilation-buffer-h)
   (transient-define-argument magit-merge:--strategy-option ()
     :description "Strategy Option"
@@ -87,7 +87,7 @@
     (setq this-command #'my-magit-command))
   (after! ivy
     (setf (alist-get 'my-magit-command ivy-re-builders-alist) #'ivy--regex-fuzzy)
-    (pushnew! ivy-re-builders-alist '(magit-log-other . ivy--regex-fuzzy)))
+    (cl-pushnew '(magit-log-other . ivy--regex-fuzzy) ivy-re-builders-alist :test #'equal))
   (add-function :before magit-completing-read-function #'my-magit-command)
 
   ;; (add-hook 'magit-mode-hook '+marsam/add-pull-request-refs)
@@ -129,7 +129,7 @@ With prefix argument FORCE, offer ignored files for completion."
 (use-package! magit-delta :hook (magit-mode . magit-delta-mode))
 
 (after! forge
-  (setq! forge-pull-notifications t)
+  (setopt forge-pull-notifications t)
 
   ;; https://emacs-pe.github.io/2015/06/30/magit-github-pr/
   (defun marsam/add-pull-request-refs (&optional remote local-ns)
@@ -188,7 +188,7 @@ code-review will load with magit, update version-control.el" :warning)))
     '("c r" "Review pull request" +magit/start-code-review)))
 
 (after! code-review
-  (setq! code-review-lgtm-message "Thanks for your contribution. LGTM! :thumbsup:")
+  (setopt code-review-lgtm-message "Thanks for your contribution. LGTM! :thumbsup:")
   ;; https://github.com/wandersoncferreira/code-review/pull/228/files
   (defun code-review-section--magit-diff-insert-file-section
       (file orig status modes rename header binary long-status)

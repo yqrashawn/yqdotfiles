@@ -217,7 +217,7 @@ See the docstrings of `defalias' and `make-obsolete' for more details."
        ;;upload            ; map local to remote projects via ssh/ftp
 
        :os
-       (:if IS-MAC macos)                    ; improve compatibility with macOS
+       (:if (featurep :system 'macos) macos)                    ; improve compatibility with macOS
        (tty +osc)                            ; improve the terminal Emacs experience
 
        :lang
@@ -322,7 +322,7 @@ See the docstrings of `defalias' and `make-obsolete' for more details."
 
 ;; aot native compile
 ;; https://github.com/doomemacs/doomemacs/issues/6811
-(setq native-comp-deferred-compilation nil)
+(setq native-comp-jit-compilation nil)
 (setq straight-vc-git-default-protocol 'https)
 (setq straight-vc-git-default-protocol 'ssh)
 (setq native-compile-jit-compilation nil)

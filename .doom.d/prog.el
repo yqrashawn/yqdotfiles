@@ -1,9 +1,9 @@
 ;;; prog.el -*- lexical-binding: t; -*-
 
-(setq! projectile-project-search-path '("~/workspace/office" "~/workspace/home" "~/workspace/third"))
+(setopt projectile-project-search-path '("~/workspace/office" "~/workspace/home" "~/workspace/third"))
 
 (after! dash-docs
-  (setq! dash-docs-docsets-path
+  (setopt dash-docs-docsets-path
     (let ((original-dash-path (expand-file-name "~/Library/Application Support/Dash/DocSets")))
       (if (and (string-equal system-type 'darwin)
             (file-directory-p original-dash-path))
@@ -105,7 +105,7 @@ It is a fallback for when which-func-functions and `add-log-current-defun' retur
 (use-package! smerge-mode :defer t)
 
 (after! flycheck
-  (setq! flycheck-global-modes
+  (setopt flycheck-global-modes
     '(not
        smerge-mode
        elfeed-search-mode
@@ -149,7 +149,7 @@ It is a fallback for when which-func-functions and `add-log-current-defun' retur
 (use-package! eat
   :commands (eat)
   :init
-  (setq! eat-kill-buffer-on-exit t
+  (setopt eat-kill-buffer-on-exit t
     eat-very-visible-cursor-type '(t nil nil)
     eat-enable-yank-to-terminal t
     eat-enable-blinking-text nil
@@ -161,7 +161,7 @@ It is a fallback for when which-func-functions and `add-log-current-defun' retur
   (defun +eat-setup ()
     (add-hook! 'kill-buffer-hook :local '+eat-deleted-window-after-kill-buffer))
   (add-hook! 'eat-mode-hook '+eat-setup)
-  (pushnew! evil-emacs-state-modes 'eat-mode))
+  (cl-pushnew 'eat-mode evil-emacs-state-modes :test #'equal))
 
 (use-package! jarchive
   :hook (doom-after-init . jarchive-setup))
@@ -180,7 +180,7 @@ It is a fallback for when which-func-functions and `add-log-current-defun' retur
 (use-package! leetcode
   :defer t
   :init
-  (setq! leetcode-prefer-language "javascript"
+  (setopt leetcode-prefer-language "javascript"
     leetcode-save-solutions t))
 
 (defvar minuet-openai-compatible-options
@@ -205,9 +205,9 @@ It is a fallback for when which-func-functions and `add-log-current-defun' retur
 (use-package! minuet
   :defer t
   :init
-  (setq! minuet-context-window 512)
+  (setopt minuet-context-window 512)
   :config
-  (setq! minuet-provider 'openai-compatible))
+  (setopt minuet-provider 'openai-compatible))
 
 ;;;###autoload
 (defun +ejc-capf-setup ()
@@ -234,7 +234,7 @@ This can be added to `completion-at-point-functions`."
 (use-package! ejc-sql
   :defer t
   :init
-  (setq! clomacs-httpd-default-port 8595
+  (setopt clomacs-httpd-default-port 8595
     clomacs-allow-other-repl t
     ejc-result-table-impl 'orgtbl-mode)
   (add-hook! 'ejc-sql-minor-mode-hook (lambda () (ejc-eldoc-setup)))
