@@ -111,6 +111,9 @@ let
             log "old cluster $OLD is served by live postmaster pid $oldpid; not starting another, exiting 1"
             exit 1
           fi
+          # Not a postgres process: the pid file is stale, and postgres would refuse to
+          # start while its pid is held by some unrelated live process.
+          [ -z "$oldpid" ] || /bin/rm -f "$OLD/postmaster.pid"
           log "RUNNING PG17 ON $OLD because migration to PG18 failed; the next agent start (reboot, re-login or darwin-rebuild switch) retries the migration"
           exec ${pg17}/bin/postgres -D "$OLD" ''${PG_PORT:+-p "$PG_PORT"} ''${PG_SOCKET_DIR:+-k "$PG_SOCKET_DIR"} ${preload}
         fi
