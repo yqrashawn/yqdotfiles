@@ -29,6 +29,8 @@ in
 
     taps = [
       "yqrashawn/goku"
+      # goku depends on candid82/brew/joker, so this tap must stay trusted
+      "candid82/brew"
       "secureauthcorp/tap"
       # "homebrew/cask-fonts"
       # "homebrew/cask-drivers"
