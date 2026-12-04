@@ -43,6 +43,11 @@ in
             version = "30.2-${inputs.emacs-custom-src.shortRev}";
             src = inputs.emacs-custom-src;
             patches = old.patches ++ [ ];
+            # tree-sitter 0.27 removed ts_language_version (now ts_language_abi_version)
+            postPatch = (old.postPatch or "") + ''
+              substituteInPlace src/treesit.c \
+                --replace-fail "ts_language_version (" "ts_language_abi_version ("
+            '';
             buildInputs = old.buildInputs ++ [ ];
             configureFlags = old.configureFlags ++ [ "--with-xwidgets" ];
             # withMacport = true;
