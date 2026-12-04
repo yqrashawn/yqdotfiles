@@ -318,7 +318,7 @@ The design is wrong if any of these turn out true:
    worktree, so 1800 s can sit inside 1800 s. What it buys: the wake cannot be
    dropped (C63) and cannot arrive mid-turn (F1, risk 6).
 2. **`if` is fail-open** (C7). The in-hook `gh pr list --head` gate is load-bearing, not redundant.
-3. **rtk registry drift.** C17 is rtk 0.34.3, pinned in `common.nix:327`. A `nix flake update` can change which subcommands are rewritten, silently changing which `if` rule matches. C25 gives a way to detect it.
+3. **rtk registry drift.** C17 was measured on rtk 0.34.3; the overlay pin is gone and rtk now comes from nixpkgs (unstable 1.x, darwin-intel 0.41). A `nix flake update` can change which subcommands are rewritten, silently changing which `if` rule matches. C25 gives a way to detect it.
 4. **Session restart** needed to pick up the plugin, and again after every `version` bump (C10, C27).
 5. **B runs with A's full environment** — `.env.local` symlinks into Dropbox, fly tokens, prod credentials. Bounded by B having no Bash and no Write, but B can still `Read` any file under the repo root.
 6. **F1 open.** If a mid-turn rewake interrupts rather than queues, it will derail A mid-edit. Not measured.
