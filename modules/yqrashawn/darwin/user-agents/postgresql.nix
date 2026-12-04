@@ -23,7 +23,11 @@ let
       ((pkgs.callPackage "${inputs.paradedb-src}/nix/pg_search.nix" {
         cargo-pgrx = pkgs.cargo-pgrx_0_16_1;
         inherit postgresql;
-      }).overrideAttrs (old: { meta = old.meta // { broken = false; }; }))
+      }).overrideAttrs (old: {
+        meta = old.meta // { broken = false; };
+        # zstd-sys and libgit2-sys need the system libs (nixpkgs sets *_NO_VENDOR) since the bump
+        buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.zstd pkgs.libgit2 ];
+      }))
     ]
   );
 
