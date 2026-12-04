@@ -312,7 +312,10 @@ in
         buildkite-agent
         rtk
         google-cloud-sdk
-        watchman
+      ]
+      # watchman's folly dependency does not build on nixpkgs 26.05 x86_64-darwin, and headless hosts run no watchman
+      ++ pkgs.lib.optional (!config.my.headless) pkgs.watchman
+      ++ [
 
         # lib
         zlib
