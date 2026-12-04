@@ -132,7 +132,7 @@
         ln -sfn ~/Dropbox/sync/ai-behaviors ~/.config/ai-behaviors
     fi
     if command -v ~/.asdf/shims/clojure &> /dev/null; then
-        ~/.asdf/shims/clojure -Ttools install-latest :lib io.github.bhauman/clojure-mcp :as mcp                        
+        ~/.asdf/shims/clojure -Ttools install io.github.yqrashawn/clojure-mcp '{:git/sha "a1d708b5304ea34f31aefc9a06f33aa061057ac5"}' :as mcp
     fi
     if [ ! -e ~/.claude/hooks ] &> /dev/null; then
         mkdir -p ~/.claude
