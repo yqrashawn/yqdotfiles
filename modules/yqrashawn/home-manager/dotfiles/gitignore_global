@@ -56,3 +56,5 @@ cchp-slack.md
 cchp.md
 
 **/.claude/settings.local.json
+
+.direnv/
