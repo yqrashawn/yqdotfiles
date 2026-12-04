@@ -904,15 +904,15 @@ _b_ranch _j_next _k_prev _h_up
               auto-revert-buffer-list-filter nil
               magit-diff-highlight-indentation nil
               magit-diff-highlight-trailing t
-              magit-diff-highlight-keywords t
               magit-diff-highlight-hunk-body t
               magit-diff-paint-whitespace t
               magit-diff-paint-whitespace-lines t
               magit-diff-refine-hunk t
               magit-revision-insert-related-refs 'mixed
-              magit-section-visibility-indicator '(magit-fringe-bitmap> . magit-fringe-bitmapv)
+              magit-section-visibility-indicators '((magit-fringe-bitmap> . magit-fringe-bitmapv) ("…" . t))
               magit-revision-use-hash-sections 'quicker
-              magit-diff-expansion-threshold 20)
+              magit-diff-expansion-threshold 20.0)
+             (add-hook 'magit-revision-wash-message-hook #'magit-highlight-bracket-keywords t)
              (cl-pushnew 'Git vc-handled-backends :test #'equal)
              (add-hook! 'magit-refs-sections-hook 'magit-insert-tags)
              (add-hook! 'server-switch-hook 'magit-commit-diff)
@@ -923,16 +923,17 @@ _b_ranch _j_next _k_prev _h_up
             auto-revert-buffer-list-filter 'magit-auto-revert-repository-buffer-p
             magit-diff-highlight-indentation nil
             magit-diff-highlight-trailing nil
-            magit-diff-highlight-keywords nil
             magit-diff-highlight-hunk-body nil
-            magit-diff-paint-whitespace-lines nil
             magit-diff-paint-whitespace nil
             magit-diff-refine-hunk nil
             magit-revision-insert-related-refs nil
             vc-handled-backends nil
-            magit-section-visibility-indicator nil
+            magit-section-visibility-indicators nil
             magit-revision-use-hash-sections nil
             magit-diff-expansion-threshold 0.01)
+           ;; nil is outside the defcustom type (t, both, all), so setopt would warn
+           (setq magit-diff-paint-whitespace-lines nil)
+           (remove-hook 'magit-revision-wash-message-hook #'magit-highlight-bracket-keywords)
            (cl-callf2 delq 'Git vc-handled-backends)
            (remove-hook! 'magit-refs-sections-hook 'magit-insert-tags)
            (remove-hook! 'server-switch-hook 'magit-commit-diff)

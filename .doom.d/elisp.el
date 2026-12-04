@@ -5,7 +5,7 @@
   (require 'pprint-to-buffer))
 
 (after! dash
-  (setopt dash-enable-fontlock t))
+  (global-dash-fontify-mode))
 
 (use-package! eval-sexp-fu :hook (emacs-lisp-mode . eval-sexp-fu-flash-mode))
 (defvar +elisp-font-lock-max-size 200000

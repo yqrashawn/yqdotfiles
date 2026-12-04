@@ -129,8 +129,6 @@
   :init
   (setopt
    modus-themes-italic-constructs t
-   modus-themes-completions '((matches . (extrabold))
-                              (selection . (semibold)))
    modus-themes-mixed-fonts t))
 
 ;; (defun my-modus-themes-custom-faces ()

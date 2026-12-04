@@ -8,7 +8,6 @@
 (setopt kmacro-ring-max 8
         gc-cons-percentage 0.2
         use-short-answers t
-        max-specpdl-size 10000
         max-lisp-eval-depth 10000
         save-interprogram-paste-before-kill nil
         save-silently t
