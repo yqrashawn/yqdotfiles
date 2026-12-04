@@ -188,7 +188,7 @@ file in between is not observed here."
 
 (ert-deftest mcp-test-secret-servers-spread ()
   "Entries from not-secret.el ride along into `mcp-hub-servers'.
-mcp.el spreads `+secret-mcp-servers' into its `setq!'; the defvar default
+mcp.el spreads `+secret-mcp-servers' into its `setopt'; the defvar default
 there is nil, so a machine whose not-secret.el predates the variable still
 loads mcp.el -- it just lacks these servers, the same degrade as an unbound
 :token. A skip is that case too: this daemon has no not-secret.el defining

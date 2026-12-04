@@ -32,7 +32,7 @@ config slot for the message."
 The mcp package hands :env values to `setenv' verbatim -- only :token goes
 through `mcp--resolve-value' -- so an env secret must already be a string
 when `mcp-hub-servers' is set: an unquoted symbol would reach the subprocess
-as its own name, and a bare comma would void-variable the whole setq! on a
+as its own name, and a bare comma would void-variable the whole setopt on a
 machine whose not-secret.el has not synced yet, killing the mcp.el load. The
 empty string degrades the way foxhand degrades a missing token: the entry
 still loads, its calls just fail auth."
@@ -196,7 +196,7 @@ NOTE: this REPLACES the whole mcpServers object, so a server added with
 
 (defvar +secret-mcp-servers nil
   "Private `mcp-hub-servers' entries, set by not-secret.el.
-That file loads before this one (config.el before llm.el), so its `setq!'
+That file loads before this one (config.el before llm.el), so its `setopt'
 wins over the nil default here. A machine it has not synced to just gets
 none of these servers, rather than a void-variable taking mcp.el down.")
 
@@ -205,7 +205,7 @@ none of these servers, rather than a void-variable taking mcp.el down.")
   (let ((f (expand-file-name "~/.cbm-runtime")))
     (unless (f-exists? f)
       (f-mkdir f)))
-  (setq!
+  (setopt
     mcp-hub-servers
     `(
        ;; ("palywright" .
@@ -466,7 +466,7 @@ none of these servers, rather than a void-variable taking mcp.el down.")
        ;; Token lives in not-secret.el, resolved to a string here because the
        ;; mcp package hands :env values to `setenv' verbatim (only :token gets
        ;; `mcp--resolve-value') -- a bare comma would void-variable the whole
-       ;; setq! on a machine where not-secret.el has not synced yet.
+       ;; setopt on a machine where not-secret.el has not synced yet.
        ;; ("figma-console" .
        ;;   (:command "bun"
        ;;     :args
@@ -480,7 +480,7 @@ none of these servers, rather than a void-variable taking mcp.el down.")
 (use-package! mcp-server-lib
   :defer t
   :init
-  (setq! mcp-server-lib-http-port 18684
+  (setopt mcp-server-lib-http-port 18684
     ;; Loopback only, and no CORS: see +mcp-server-lib-http-local-only-a.
     mcp-server-lib-http-host "127.0.0.1"
     mcp-server-lib-http-cors-enabled nil
@@ -490,7 +490,7 @@ none of these servers, rather than a void-variable taking mcp.el down.")
   ;; directory exactly; roots only declare which directories the client may
   ;; work in, with no spec'd ordering; the workspace root is ambient Emacs
   ;; state that has nothing to do with the caller.
-  (setq! mcp-server-lib-default-directory-function
+  (setopt mcp-server-lib-default-directory-function
     (defun +mcp-server-lib-default-directory-function (session-id)
       (or
         mcp-server-lib--request-cwd

@@ -2,12 +2,12 @@
 
 ;; fix orgit problem
 (after! org (require 'ol))
-(setq! org-journal-file-format "%Y-%m-%d-%a.org"
-       org-noter-notes-search-path (expand-file-name "~/Dropbox/ORG/notes")
-       org-roam-directory (expand-file-name "~/Dropbox/ORG")
-       ;; org-roam-verbose nil
-       org-journal-dir (expand-file-name "~/Dropbox/ORG")
-       org-table-convert-region-max-lines 999)
+(setopt org-journal-file-format "%Y-%m-%d-%a.org"
+        org-noter-notes-search-path (expand-file-name "~/Dropbox/ORG/notes")
+        org-roam-directory (expand-file-name "~/Dropbox/ORG")
+        ;; org-roam-verbose nil
+        org-journal-dir (expand-file-name "~/Dropbox/ORG")
+        org-table-convert-region-max-lines 999)
 
 (defun ct/org-emphasize-below-point (&optional char)
   "Emphasisez region with CHAR.
@@ -29,18 +29,18 @@ Opposed to word boundaries, sexp's work with `subword-mode' enabled."
     :around #'org-src-font-lock-fontify-block
     (apply fn (substring-no-properties (if (stringp lang) lang "")) args))
 
-  (setq! org-log-done 'time
-         org-roam-dailies-directory ""
-         org-startup-with-inline-images "inlineimages"
-         org-cycle-emulate-tab nil
-         org-cycle-global-at-bob t
-         org-hide-block-startup t
-         org-agenda-dim-blocked-tasks nil
-         org-agenda-inhibit-startup t)
+  (setopt org-log-done 'time
+          org-roam-dailies-directory ""
+          org-startup-with-inline-images "inlineimages"
+          org-cycle-emulate-tab nil
+          org-cycle-global-at-bob t
+          org-hide-block-startup t
+          org-agenda-dim-blocked-tasks nil
+          org-agenda-inhibit-startup t)
   ;; Use json-ts-mode for JSON code blocks
   ;; (pushnew! org-src-lang-modes '("json" . json-ts))
-  (pushnew! org-tags-exclude-from-inheritance "project")
-  (pushnew! org-agenda-files (concat org-roam-directory org-roam-dailies-directory))
+  (cl-pushnew "project" org-tags-exclude-from-inheritance :test #'equal)
+  (cl-pushnew (concat org-roam-directory org-roam-dailies-directory) org-agenda-files :test #'equal)
   (defadvice! +org-agenda--quit (&rest _)
     :before #'org-agenda--quit
     (org-save-all-org-buffers))
@@ -84,10 +84,14 @@ insert ~/ normally"
 (setq +org-roam-open-buffer-on-find-file nil)
 
 (after! org-roam
-  (pushnew! org-default-properties "ROAM_ALIASES" "ROAM_REFS" "CREATED" "ROAM_EXCLUDE")
+  (dolist (v (list "ROAM_ALIASES"
+                   "ROAM_REFS"
+                   "CREATED"
+                   "ROAM_EXCLUDE"))
+    (cl-pushnew v org-default-properties :test #'equal))
   ;; org-roam matches against paths relative to `org-roam-directory'
-  (pushnew! org-roam-file-exclude-regexp "^logseq/")
-  (setq!
+  (cl-pushnew "^logseq/" org-roam-file-exclude-regexp :test #'equal)
+  (setopt
    org-roam-protocol-store-links t
    ;; org-roam-dailies-capture-templates
    ;;    `(("d" "Default daily template" entry
@@ -115,9 +119,9 @@ insert ~/ normally"
 (use-package! orgbox
   :commands (orgbox orgbox-schedule)
   :init
-  (setq! orgbox-start-time-of-day "9:30"
-         orgbox-start-time-of-weekends "11:00"
-         orgbox-start-time-of-evening "20:00"))
+  (setopt orgbox-start-time-of-day "9:30"
+          orgbox-start-time-of-weekends "11:00"
+          orgbox-start-time-of-evening "20:00"))
 
 ;; (use-package! vulpea
 ;;   :defer t
@@ -175,15 +179,15 @@ tasks."
 (use-package! todoist
   :commands (todoist)
   :init
-  (setq! todoist-token +todoist-token
-         todoist-use-scheduled-instead-of-deadline t
-         todoist-backing-buffer (concat doom-cache-dir "todoist.org")))
+  (setopt todoist-token +todoist-token
+          todoist-use-scheduled-instead-of-deadline t
+          todoist-backing-buffer (concat doom-cache-dir "todoist.org")))
 
 (use-package! denote
   :defer t
   :init
-  (setq! denote-directory (expand-file-name "~/Dropbox/sync/denote")
-         denote-file-type 'org)
+  (setopt denote-directory (expand-file-name "~/Dropbox/sync/denote")
+          denote-file-type 'org)
 
   (defun +denote-daily-note-file-name ()
     (concat denote-directory "/"
@@ -208,7 +212,7 @@ tasks."
       (unless (f-exists? daily-note-file)
         (+denote-daily-note)
         (bury-buffer))
-      (setq! side-notes-file daily-note-file)
+      (setopt side-notes-file daily-note-file)
       (call-interactively #'side-notes-toggle-notes))))
 
 (defun +set-org-title (title)

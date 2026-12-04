@@ -4,7 +4,7 @@
   :commands (iflipb-next-buffer iflipb-previous-buffer)
   :init
   ;; restrict buffer list by workspace
-  (setq! iflipb-buffer-list-function #'doom-project-buffer-list)
+  (setopt iflipb-buffer-list-function #'doom-project-buffer-list)
 
   (defun +iflipb-always-ignore-buffers (name)
     "return `t' if should be excluded"
@@ -16,7 +16,7 @@
                  ((string-match "^\\*\\(doom\\|Messages\\|envrc\\|zoxide\\)\\*$" name) t)
                  (t nil))))
       rst))
-  (setq! iflipb-always-ignore-buffers '+iflipb-always-ignore-buffers)
+  (setopt iflipb-always-ignore-buffers '+iflipb-always-ignore-buffers)
 
   (defun +iflipb-ignore-buffers (name)
     "return `t' if should be excluded"
@@ -28,77 +28,73 @@
                  ((memq (buffer-local-value 'major-mode b) '(dired-mode)) t)
                  (t nil))))
       rst))
-  (setq! iflipb-ignore-buffers '+iflipb-ignore-buffers))
+  (setopt iflipb-ignore-buffers '+iflipb-ignore-buffers))
 
 (after! vertico
-  (setq! vertico-count 10
-         vertico-cycle t))
+        (setopt vertico-count 10
+                vertico-cycle t))
 (after! ivy
-  (setq! ivy-magic-tilde nil
-         ivy-height 10
-         ivy-use-virtual-buffers t
-         ivy-re-builders-alist '((forge-create-pullreq . ivy--regex-fuzzy)
-                                 (counsel-git . ivy--regex-fuzzy)
-                                 (t . ivy--regex-plus))))
+        (setopt ivy-magic-tilde nil
+                ivy-height 10
+                ivy-use-virtual-buffers t
+                ivy-re-builders-alist '((forge-create-pullreq . ivy--regex-fuzzy)
+                                        (counsel-git . ivy--regex-fuzzy)
+                                        (t . ivy--regex-plus))))
 ;; (t . orderless-ivy-re-builder)
 
 
 (after! counsel
-  (setq! counsel-grep-base-command "rg -i -M 120 --no-heading --line-number --color never %s %s"))
+  (setopt counsel-grep-base-command "rg -i -M 120 --no-heading --line-number --color never %s %s"))
 ;; counsel-find-file-occur-cmd "ls | grep -i -E '%s' | gxargs -d '\n' ls"
 
 
 ;; (use-package! counsel-tramp :commands (counsel-tramp))
 
 (after! project
-  (pushnew!
-   project-vc-extra-root-markers
-   "bun.lockb"
-   ".envrc"
-   "bb.edn"
-   "shadow-cljs.edn"
-   "deps.edn"
-   ".tabnine_root"
-   "yarn.lock"
-   ".yarnrc"
-   ".eslintcache"
-   ".node-version"
-   "Cargo.toml"
-   "pyproject.toml"
-   "requirements.txt"
-   "go.mod"))
+  (dolist (v (list "bun.lockb"
+                   ".envrc"
+                   "bb.edn"
+                   "shadow-cljs.edn"
+                   "deps.edn"
+                   ".tabnine_root"
+                   "yarn.lock"
+                   ".yarnrc"
+                   ".eslintcache"
+                   ".node-version"
+                   "Cargo.toml"
+                   "pyproject.toml"
+                   "requirements.txt"
+                   "go.mod"))
+    (cl-pushnew v project-vc-extra-root-markers :test #'equal)))
 
 (after! projectile
-  (setq! projectile-verbose nil
-         projectile-auto-cleanup-known-projects t
-         projectile-sort-order 'recentf)
-  (pushnew!
-   projectile-globally-ignored-directories
-   "node_modules"
-   ".shadow-cljs"
-   ".lsp"
-   ".storybook")
-  (pushnew!
-   projectile-project-root-files
-   "bun.lockb"
-   ".envrc"
-   "bb.edn"
-   "shadow-cljs.edn"
-   "deps.edn"
-   ".tabnine_root"
-   "yarn.lock"
-   ".yarnrc"
-   ".eslintcache"
-   ".node-version"
-   "Cargo.toml"
-   "pyproject.toml"
-   "requirements.txt"
-   "go.mod")
-  (pushnew!
-   projectile-globally-ignored-file-suffixes
-   ".min.js"
-   ".min.css"
-   ".map")
+        (setopt projectile-verbose nil
+                projectile-auto-cleanup-known-projects t
+                projectile-sort-order 'recentf)
+  (dolist (v (list "node_modules"
+                   ".shadow-cljs"
+                   ".lsp"
+                   ".storybook"))
+    (cl-pushnew v projectile-globally-ignored-directories :test #'equal))
+  (dolist (v (list "bun.lockb"
+                   ".envrc"
+                   "bb.edn"
+                   "shadow-cljs.edn"
+                   "deps.edn"
+                   ".tabnine_root"
+                   "yarn.lock"
+                   ".yarnrc"
+                   ".eslintcache"
+                   ".node-version"
+                   "Cargo.toml"
+                   "pyproject.toml"
+                   "requirements.txt"
+                   "go.mod"))
+    (cl-pushnew v projectile-project-root-files :test #'equal))
+  (dolist (v (list ".min.js"
+                   ".min.css"
+                   ".map"))
+    (cl-pushnew v projectile-globally-ignored-file-suffixes :test #'equal))
   (defadvice! +projectile-keep-project-p (orig-fn project)
     :around #'projectile-keep-project-p
     (cond
@@ -116,8 +112,8 @@
    :test-suffix "_test"))
 
 (after! dired
-  (setq! dired-recursive-deletes 'always
-         dired-kill-when-opening-new-dired-buffer nil)
+        (setopt dired-recursive-deletes 'always
+                dired-kill-when-opening-new-dired-buffer nil)
   (cl-defun dwim-shell-command-on-marked-files (buffer-name script &key utils extensions shell-util shell-args shell-pipe post-process-template on-completion)
     "Execute SCRIPT, using BUFFER-NAME.
 See `dwim-shell-command-execute-script' for all other params."
@@ -137,23 +133,23 @@ See `dwim-shell-command-execute-script' for all other params."
         (list (buffer-file-name))
       (dired-get-marked-files))))
 (after! dired-aux
-  (setq! dired-create-destination-dirs 'always
-         dired-isearch-filenames 'dwim))
+        (setopt dired-create-destination-dirs 'always
+                dired-isearch-filenames 'dwim))
 
 (after! wdired
-  (setq! wdired-allow-to-change-permissions t))
+  (setopt wdired-allow-to-change-permissions t))
 
 (use-package! dired-quick-sort
   :hook (dired-mode . dired-quick-sort-setup))
 
 (after! avy
-  (setq! avy-timeout-seconds 0.3
-         avy-all-windows t
-         avy-indent-line-overlay t
-         avy-single-candidate-jump t
-         avy-background t
-         avy-keys '(?f ?j ?d ?k ?a ?s ?l ?g ?h ?e ?i ?r ?u ?w ?o ?v ?m)
-         avy-highlight-first t))
+        (setopt avy-timeout-seconds 0.3
+                avy-all-windows t
+                avy-indent-line-overlay t
+                avy-single-candidate-jump t
+                avy-background t
+                avy-keys '(?f ?j ?d ?k ?a ?s ?l ?g ?h ?e ?i ?r ?u ?w ?o ?v ?m)
+                avy-highlight-first t))
 
 (use-package! loccur :commands loccur-current)
 (use-package! double-saber
@@ -217,7 +213,7 @@ instead of accumulating in *zoxide*."
       :items ,#'zoxide-query)
     "Zoxide directory source for `consult-dir'.")
   (after! consult-dir
-    (pushnew! consult-dir-sources 'consult-dir--source-zoxide)))
+    (cl-pushnew 'consult-dir--source-zoxide consult-dir-sources :test #'equal)))
 
 (use-package! reveal-in-osx-finder :defer t)
 
@@ -231,9 +227,9 @@ instead of accumulating in *zoxide*."
 ;;   ;; Manual preview key for `affe-grep'
 ;;   (consult-customize affe-grep :preview-key (kbd "M-.")))
 
-(setq! ranger-return-to-ranger t
-       ranger-show-hidden 'format
-       ranger-persistent-sort t)
+(setopt ranger-return-to-ranger t
+        ranger-show-hidden 'format
+        ranger-persistent-sort t)
 
 (setq-default
  isearch-lazy-count t
@@ -282,7 +278,7 @@ instead of accumulating in *zoxide*."
 (use-package! projectile
   :commands (projectile-switch-project-by-name)
   :init
-  (setq! +project-name-alises '(("status-mobile" . "stm")
+  (setopt +project-name-alises '(("status-mobile" . "stm")
                                 ("status-go" . "stg")
                                 ("status-desktop" . "std")
                                 ("frontends" . "scf")
@@ -294,9 +290,9 @@ instead of accumulating in *zoxide*."
     (let* ((default-name (projectile-default-project-name project-root))
            (alias (alist-get default-name +project-name-alises nil nil 'string=)))
       (or alias default-name)))
-  (setq! projectile-project-name-function '+projectile-project-name)
+  (setopt projectile-project-name-function '+projectile-project-name)
   :config
-  (setq! projectile-ignored-project-function #'+doom-project-ignored-p))
+  (setopt projectile-ignored-project-function #'+doom-project-ignored-p))
 
 (defadvice! ++workspace/close-window-or-workspace (orig-fn)
   "Don't delete workspace if only visible window is magit-status buffer"
@@ -306,16 +302,16 @@ instead of accumulating in *zoxide*."
       nil
     (funcall orig-fn)))
 
-(setq! +workspaces-on-switch-project-behavior t)
+(setopt +workspaces-on-switch-project-behavior t)
 
 (after! fd-dired
-  (setq! fd-dired-ls-option '("| xargs -0 ls -ld --quoting-style=literal | uniq" . "-ld")))
+  (setopt fd-dired-ls-option '("| xargs -0 ls -ld --quoting-style=literal | uniq" . "-ld")))
 
 (use-package! consult-gh
   ;; :after consult
   :defer t
   :config
-  (setq! consult-gh-default-clone-directory "~/workspace/third"))
+  (setopt consult-gh-default-clone-directory "~/workspace/third"))
 
 (use-package! consult-gh-embark
   ;; :after consult-gh
@@ -332,7 +328,7 @@ instead of accumulating in *zoxide*."
 (use-package! browser-hist
   :defer t
   :init
-  (setq!
+  (setopt
    browser-hist-default-browser 'firefox
    browser-hist-db-paths
    '((chrome . "$HOME/Library/Application Support/Google/Chrome/Default/History")
@@ -341,9 +337,9 @@ instead of accumulating in *zoxide*."
 (use-package! consult-omni
   :defer t
   :init
-  (setq! consult-omni-sources-modules-to-load
-         '(consult-omni-browser-history))
-  (setq! consult-omni-multi-sources '("Browser History"))
+  (setopt consult-omni-sources-modules-to-load
+          '(consult-omni-browser-history))
+  (setopt consult-omni-multi-sources '("Browser History"))
   :config
   (require 'consult-omni-sources)
   (require 'consult-omni-embark)

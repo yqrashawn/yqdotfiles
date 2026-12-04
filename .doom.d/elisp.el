@@ -1,11 +1,11 @@
 ;;; lang/elisp.el -*- lexical-binding: t; -*-
 
 (after! elisp-mode
-  (setq! enable-local-variables t)
+  (setopt enable-local-variables t)
   (require 'pprint-to-buffer))
 
 (after! dash
-  (setq! dash-enable-fontlock t))
+  (global-dash-fontify-mode))
 
 (use-package! eval-sexp-fu :hook (emacs-lisp-mode . eval-sexp-fu-flash-mode))
 (defvar +elisp-font-lock-max-size 200000
@@ -25,4 +25,4 @@
 (use-package! package-lint
   :defer t
   :init
-  (setq! package-lint-batch-fail-on-warnings nil))
+  (setopt package-lint-batch-fail-on-warnings nil))

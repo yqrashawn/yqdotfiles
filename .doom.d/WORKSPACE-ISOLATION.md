@@ -126,7 +126,7 @@ Note: after resolution, `mcp-server-lib--request-cwd` is rebound to the resolved
 #### 4c. Our Custom Directory Function (llm.el:829)
 
 ```elisp
-(setq! mcp-server-lib-default-directory-function
+(setopt mcp-server-lib-default-directory-function
   (defun +mcp-server-lib-default-directory-function (session-id)
     (or
      mcp-server-lib--request-cwd

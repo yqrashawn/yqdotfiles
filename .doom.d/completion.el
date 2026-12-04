@@ -38,7 +38,7 @@
 (use-package! hotfuzz
   :after orderless
   :init
-  (setq! completion-ignore-case t)
+  (setopt completion-ignore-case t)
   :config
   (require 'hotfuzz-module nil t)
   (after! consult
@@ -46,12 +46,12 @@
     (defvar consult--tofu-range)
     (setq consult--tofu-char #x100000
           consult--tofu-range #x00fffe))
-  (setq! completion-styles '(orderless hotfuzz fussy basic)))
+  (setopt completion-styles '(orderless hotfuzz fussy basic)))
 
 (use-package! fussy
   :after orderless
   :config
-  (setq!
+  (setopt
    completion-styles '(orderless hotfuzz fussy basic)
    fussy-filter-fn #'fussy-filter-default
    fussy-ignore-case t
@@ -68,8 +68,8 @@
           (lsp-capf (styles fussy))))
 
   (after! corfu
-    (setq! corfu-separator (string-to-char ","))
-    (pushnew! corfu-auto-commands #'lispy-delete-backward)
+    (setopt corfu-separator (string-to-char ","))
+    (cl-pushnew #'lispy-delete-backward corfu-auto-commands :test #'equal)
     (advice-add 'corfu--capf-wrapper :before 'fussy-wipe-cache)
     (add-hook! 'corfu-mode-hook
       (defun +fussy-setup-corfu ()
@@ -128,7 +128,7 @@
          +preserve-recency-tmp-minibuffer-completion-styles nil)))))
 
 (after! cape
-  (setq!
+  (setopt
    cape-dabbrev-buffer-function '+visible-buffers
    cape-dict-file
    (list
@@ -150,7 +150,7 @@
 (use-package! pabbrev
   :hook (doom-first-file . global-pabbrev-mode)
   :init
-  (setq!
+  (setopt
    pabbrev-use-built-in-completion nil
    pabbrev-scavenge-some-chunk-size 200
    pabbrev-idle-timer-verbose nil
@@ -212,7 +212,7 @@
 ;;   (advice-add #'corfu--post-command :around #'force-debug))
 
 (after! corfu
-  (setq! corfu-preselect 'directory))
+  (setopt corfu-preselect 'directory))
 
 (use-package! swiper
   :defer t

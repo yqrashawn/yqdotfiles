@@ -238,8 +238,8 @@ Drop:
           (message "Compressed conversation saved to kill-ring")
           response)))))
 
-(setq! gptel-magit-commit-prompt
-       "<role>
+(setopt gptel-magit-commit-prompt
+        "<role>
 You are an expert at writing Git commit messages compliant with
 @commitlint/config-conventional.
 </role>

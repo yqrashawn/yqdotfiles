@@ -1,7 +1,7 @@
 ;;; visual.el -*- lexical-binding: t; -*-
 
-(setq! text-scale-remap-header-line t
-       mac-allow-anti-aliasing t)
+(setopt text-scale-remap-header-line t
+        mac-allow-anti-aliasing t)
 
 (use-package outline-minor-faces
   :after outline
@@ -127,10 +127,8 @@
 (use-package! modus-themes
   :defer t
   :init
-  (setq!
+  (setopt
    modus-themes-italic-constructs t
-   modus-themes-completions '((matches . (extrabold))
-                              (selection . (semibold)))
    modus-themes-mixed-fonts t))
 
 ;; (defun my-modus-themes-custom-faces ()
@@ -153,9 +151,9 @@
 (use-package! topsy :hook (prog-mode . topsy-mode))
 
 (after! doom-modeline
-  (setq! doom-modeline-persp-name t
-         doom-modeline-irc nil
-         doom-modeline-persp-icon nil))
+        (setopt doom-modeline-persp-name t
+                doom-modeline-irc nil
+                doom-modeline-persp-icon nil))
 
 ;; perf
 (after! visual-fill-column
@@ -175,4 +173,4 @@
         (apply orig-fn args)))))
 
 ;; https://github.com/rainstormstudio/nerd-icons.el#installing-fonts
-(setq! nerd-icons-font-family "PragmataPro Mono Liga")
+(setopt nerd-icons-font-family "PragmataPro Mono Liga")
