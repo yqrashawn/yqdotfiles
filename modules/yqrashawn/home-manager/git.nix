@@ -63,7 +63,7 @@
       };
 
       credential.helper =
-        if pkgs.stdenvNoCC.isDarwin then "osxkeychain" else "cache --timeout=1000000000";
+        if pkgs.stdenvNoCC.hostPlatform.isDarwin then "osxkeychain" else "cache --timeout=1000000000";
       commit.verbose = true;
       fetch.prune = true;
 
