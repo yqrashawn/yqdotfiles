@@ -27,10 +27,12 @@ in
     (final: prev: {
       emacs30-overlay =
         (prev.emacs-git.override {
-          withNS = true;
+          # headless hosts (mbpi) build a terminal-only Emacs: Cocoa NS/xwidgets sources fail to compile on nixpkgs 26.05 x86_64-darwin
+          withNS = !config.my.headless;
+          noGui = config.my.headless;
           withSQLite3 = true;
           withWebP = true;
-          withImageMagick = true;
+          withImageMagick = !config.my.headless; # asserts withX || withNS
           # withXwidgets = true;
           # withNativeCompilation = false;
           withNativeCompilation = true;
@@ -49,7 +51,7 @@ in
                 --replace-fail "ts_language_version (" "ts_language_abi_version ("
             '';
             buildInputs = old.buildInputs ++ [ ];
-            configureFlags = old.configureFlags ++ [ "--with-xwidgets" ];
+            configureFlags = old.configureFlags ++ lib.optional (!config.my.headless) "--with-xwidgets";
             # withMacport = true;
             # macportVersion = "master";
             # webkitgtk = true;
