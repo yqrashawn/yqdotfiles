@@ -557,7 +557,7 @@ This function could be in the list `comint-output-filter-functions'."
 
 (defadvice! fixed-doom-normalize-font (font)
   :override #'doom-normalize-font
-  (cl-check-type font (or font string vector))
+  (cl-check-type font (or (satisfies fontp) string vector))
   (let ((font (doom--font-to-spec font))
         (default-font (doom--get-default-font font)))
     (dolist (prop (list (cons :weight 'normal)
