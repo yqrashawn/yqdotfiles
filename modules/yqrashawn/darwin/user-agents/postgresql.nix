@@ -85,16 +85,32 @@ let
 
         /bin/mkdir -p "$WORK"
         cd "$WORK"
-        /bin/rm -rf pg_upgrade_output.d
         if ! ${pg18}/bin/pg_upgrade \
             -b ${pg17}/bin -B ${pg18}/bin \
             -d "$OLD" -D "$TMP" \
             -p 50417 -P 50418 \
             -s "''${PG_UPGRADE_SOCKETDIR:-$WORK}" \
             -o "${preload}" -O "${preload}"; then
-          log "pg_upgrade FAILED; logs under $WORK/pg_upgrade_output.d:"
-          [ -d "$WORK/pg_upgrade_output.d" ] && /usr/bin/find "$WORK/pg_upgrade_output.d" -name '*.log' -exec /usr/bin/tail -n 40 {} + >&2 || true
-          exit 1
+          # PG 15+ writes its logs to <new datadir>/pg_upgrade_output.d, i.e. inside $TMP.
+          failed="$WORK/failed-$(date -u +%Y%m%dT%H%M%SZ)"
+          if [ -d "$TMP/pg_upgrade_output.d" ]; then
+            /bin/mkdir -p "$failed"
+            /bin/cp -R "$TMP/pg_upgrade_output.d/." "$failed/" || true
+            log "pg_upgrade FAILED; logs kept in $failed (tail of each *.log below)"
+            /usr/bin/find "$failed" -name '*.log' -exec /usr/bin/tail -n 40 {} + >&2 || true
+          else
+            log "pg_upgrade FAILED; it left no pg_upgrade_output.d in $TMP"
+          fi
+          /bin/rm -rf "$TMP"
+          building=0
+          # Never start a second server on a data dir that a live postmaster owns.
+          oldpid=$(/usr/bin/head -n 1 "$OLD/postmaster.pid" 2>/dev/null || true)
+          if [ -n "$oldpid" ] && kill -0 "$oldpid" 2>/dev/null; then
+            log "old cluster $OLD is served by live postmaster pid $oldpid; not starting another, exiting 1"
+            exit 1
+          fi
+          log "RUNNING PG17 ON $OLD because migration to PG18 failed; the next agent start (reboot, re-login or darwin-rebuild switch) retries the migration"
+          exec ${pg17}/bin/postgres -D "$OLD" ''${PG_PORT:+-p "$PG_PORT"} ''${PG_SOCKET_DIR:+-k "$PG_SOCKET_DIR"} ${preload}
         fi
         log "pg_upgrade succeeded"
       else
