@@ -227,6 +227,7 @@ RET inserts the formatted hashtag string."
     "Modifiers"
     ("!" +ab-o/file)]]
   ["Presets"
+   :class transient-column
    :setup-children
    (lambda (_)
      (mapcar (pcase-lambda (`(,key ,sym))
