@@ -1252,10 +1252,19 @@ Targets `vimmish-fold', `hideshow', `ts-fold' and `outline' folds."
 ;; leaves every later buffer without `envrc-mode' and never runs
 ;; `envrc-global-mode-hook' (where Doom's own direnv setup lives).  Enable the
 ;; global mode with `envrc-async' bound to t so the loop never sleeps, then
-;; block only for this first-file buffer so its mode hooks (LSP etc.) still
-;; see the direnv environment.  Private config loads after all module configs,
+;; block for this first-file buffer so its direnv environment is applied
+;; before anything that runs after this hook (LSP servers on idle timers,
+;; later commands).  Private config loads after all module configs,
 ;; so this remove-hook runs after the module added its hook.
 (remove-hook 'doom-first-file-hook #'envrc-global-mode)
+
+;; envrc is deferred: `envrc-async' is still an undeclared variable when this
+;; hook first runs (envrc.el only loads inside `envrc-global-mode', below), so
+;; without this declaration the `let' in `+envrc-global-mode-safe-h' would
+;; bind lexically (this file is `lexical-binding: t'): envrc would never see
+;; the let-bound t, and on Emacs 30 its own `defcustom' even errors while
+;; loading ("Defining as dynamic an already lexical var").
+(defvar envrc-async)
 (add-hook! 'doom-first-file-hook
   (defun +envrc-global-mode-safe-h ()
     "Enable `envrc-global-mode' without blocking inside its buffer loop."
