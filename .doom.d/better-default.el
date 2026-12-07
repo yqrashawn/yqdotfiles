@@ -1242,6 +1242,28 @@ Targets `vimmish-fold', `hideshow', `ts-fold' and `outline' folds."
       (inheritenv-add-advice #'detached-shell-command)
       (inheritenv-add-advice #'detached-compile))))
 
+;; Doom's direnv module enables `envrc-global-mode' on `doom-first-file-hook'.
+;; It is a globalized mode: enabling it loops over every live buffer with
+;; `with-current-buffer' and no `buffer-live-p' check.  With `envrc-async'
+;; nil, a buffer whose direnv result is uncached blocks that loop in
+;; `sleep-for', which still runs timers and process sentinels; at startup MCP
+;; servers are spinning up and one kills a buffer later in the list, so the
+;; loop selects it and signals "Selecting deleted buffer".  The abort also
+;; leaves every later buffer without `envrc-mode' and never runs
+;; `envrc-global-mode-hook' (where Doom's own direnv setup lives).  Enable the
+;; global mode with `envrc-async' bound to t so the loop never sleeps, then
+;; block only for this first-file buffer so its mode hooks (LSP etc.) still
+;; see the direnv environment.  Private config loads after all module configs,
+;; so this remove-hook runs after the module added its hook.
+(remove-hook 'doom-first-file-hook #'envrc-global-mode)
+(add-hook! 'doom-first-file-hook
+  (defun +envrc-global-mode-safe-h ()
+    "Enable `envrc-global-mode' without blocking inside its buffer loop."
+    (let ((envrc-async t))
+      (envrc-global-mode +1))
+    (when (bound-and-true-p envrc-mode)
+      (envrc--maybe-wait))))
+
 (comment
   (progn
     (setq !url-proxy-services
