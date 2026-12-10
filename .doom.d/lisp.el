@@ -100,6 +100,38 @@ Instead keep them, with a newline after each comment."
             (cons x y))))
       expr))
 
+  ;; `lispy-alt-multiline' crashed on a Clojure map with vector keys, like
+  ;; {[:plugins "x"] false}: `cadar' assumed the next element is a list.
+  (el-patch-defmacro lispy--slurp-whitespace (from to)
+    "Move any leading whitespace in FROM into TO."
+    `(while (el-patch-swap (member (cadar ,from) lispy-whitespace-types)
+              (and (consp (car ,from))
+                (member (cadar ,from) lispy-whitespace-types)))
+       (setq ,to (cons (car ,from) ,to))
+       (setq ,from (cdr ,from))))
+  ;; Unchanged copy: re-evaluate it so it expands the patched macro above.
+  (el-patch-defun lispy-interleave (x lst &optional step slurp-whitespace)
+    "Insert X in between each element of LST.
+Don't insert X when it's already there.
+When STEP is non-nil, insert in between each STEP elements instead.
+When SLURP-WHITESPACE is non-nil, add any whitespace following split into previous line."
+    (setq step (or step 1))
+    (let ((res (nreverse (lispy-multipop lst step)))
+          item)
+      (if slurp-whitespace
+          (lispy--slurp-whitespace lst res))
+      (while lst
+        (unless (equal (car res) x)
+          (push x res))
+        (unless (equal (car res)
+                       (car (setq item (lispy-multipop lst step))))
+          (when slurp-whitespace
+            (setq item (nreverse item))
+            (lispy--slurp-whitespace lst item)
+            (setq item (nreverse item)))
+          (setq res (nconc (nreverse item) res))))
+      (nreverse res)))
+
   (add-hook! 'lispy-mode-hook
     (defun +lispy-alter-clojure-complete-at-point-functions ()
       (remove-hook! 'completion-at-point-functions :local 'lispy-clojure-complete-at-point))))
