@@ -21,11 +21,11 @@
   (defun +lispy-update-cursor-style ()
     "error color when cursor in lispy special mode"
     (if (not (and lispy-mode (evil-insert-state-p)))
-        ;; evil resets the cursor on state change; forget what we applied
-        (setq +lispy--last-cursor-state :unset)
+      ;; evil resets the cursor on state change; forget what we applied
+      (setq +lispy--last-cursor-state :unset)
       (let ((state (cons (current-buffer)
-                         (if (or (lispy-right-p) (lispy-left-p) (region-active-p))
-                             'error 'default))))
+                     (if (or (lispy-right-p) (lispy-left-p) (region-active-p))
+                       'error 'default))))
         ;; also reapply when the buffer changed (evil may have reset the colour)
         (unless (equal state +lispy--last-cursor-state)
           (setq +lispy--last-cursor-state state)
@@ -35,7 +35,7 @@
   (add-hook! 'lispy-mode-hook
     (defun +lispy-setup-cursor-style-h ()
       (if lispy-mode
-          (add-hook 'post-command-hook #'+lispy-update-cursor-style nil t)
+        (add-hook 'post-command-hook #'+lispy-update-cursor-style nil t)
         (remove-hook 'post-command-hook #'+lispy-update-cursor-style t))))
 
   (after! hydra
@@ -105,7 +105,7 @@ Instead keep them, with a newline after each comment."
       (remove-hook! 'completion-at-point-functions :local 'lispy-clojure-complete-at-point))))
 
 (after! semantic
-  (setopt semanticdb-find-default-throttle '(file local project omniscience recursive)))
+  (setopt semanticdb-find-default-throttle '(local project omniscience recursive)))
 
 ;;; lispyville
 (use-package! lispyville
