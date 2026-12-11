@@ -156,7 +156,7 @@ in
         TERM = "xterm-256color";
       };
       shellAliases = aliases;
-      initContent = ''
+      initContent = lib.mkMerge [ ''
         # alias cd to zoxide only outside Claude Code sessions
         [[ -z "$CLAUDECODE" ]] && alias cd=z
 
@@ -190,7 +190,12 @@ in
         [ -n "$EAT_SHELL_INTEGRATION_DIR" ] && \
           source "$EAT_SHELL_INTEGRATION_DIR/zsh"
 
-      '';
+      ''
+      (lib.mkOrder 1160 ''
+        # Claude Code's shells have no one to answer: cp -i and mv -i wait forever, eza with no path reads names from stdin
+        if [[ -n "$CLAUDECODE" ]]; then unalias ls cp mv rm 2>/dev/null; fi
+      '')
+      ];
       loginExtra = ''
         # https://github.com/alacritty/alacritty/issues/2950
         # disable alacritty icon bouncing
