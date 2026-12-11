@@ -26,7 +26,6 @@ in {
       "git"
       "spectrum"
       # "python"
-      "command-not-found"
       # "ruby"
       "completion"
       # "autosuggestions"
