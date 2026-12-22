@@ -1271,10 +1271,13 @@ Targets `vimmish-fold', `hideshow', `ts-fold' and `outline' folds."
     (let ((envrc-async t))
       (envrc-global-mode +1))
     ;; older envrc (before the async rewrite) has no `envrc--maybe-wait' and
-    ;; runs direnv synchronously, so there is nothing to wait for.
-    (when (and (bound-and-true-p envrc-mode)
-               (fboundp 'envrc--maybe-wait))
-      (envrc--maybe-wait))))
+    ;; runs direnv synchronously, so there is nothing to wait for.  Warn if
+    ;; envrc has the async option without it: direnv was not waited for.
+    (when (bound-and-true-p envrc-mode)
+      (cond ((fboundp 'envrc--maybe-wait) (envrc--maybe-wait))
+            ((get 'envrc-async 'standard-value)
+             (display-warning
+              'envrc "`envrc--maybe-wait' is missing; direnv was not waited for"))))))
 
 (comment
   (progn
