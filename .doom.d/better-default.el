@@ -1270,7 +1270,10 @@ Targets `vimmish-fold', `hideshow', `ts-fold' and `outline' folds."
     "Enable `envrc-global-mode' without blocking inside its buffer loop."
     (let ((envrc-async t))
       (envrc-global-mode +1))
-    (when (bound-and-true-p envrc-mode)
+    ;; older envrc (before the async rewrite) has no `envrc--maybe-wait' and
+    ;; runs direnv synchronously, so there is nothing to wait for.
+    (when (and (bound-and-true-p envrc-mode)
+               (fboundp 'envrc--maybe-wait))
       (envrc--maybe-wait))))
 
 (comment
