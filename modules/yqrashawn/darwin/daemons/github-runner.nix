@@ -83,9 +83,17 @@ let
     /bin/mkdir -p -m 700 "$tmp"
     exit 0
   '';
+  # CI jobs that can also run on Linux ask for these labels instead of a
+  # hostname; zgh-test marks the Apple-silicon hosts. The module passes labels
+  # only at registration: set those of already registered runners on GitHub by
+  # hand.
+  zghLabels = [ hostname "zgh-ci" ]
+    ++ lib.optional (!pkgs.stdenv.hostPlatform.isx86_64) "zgh-test";
   zghRunners = lib.listToAttrs (map
     (attr: lib.nameValuePair attr (lib.recursiveUpdate (mkRunner "zgh") {
       name = "${hostname}-${attr}";
+      # recursiveUpdate replaces lists, so zghLabels repeats the hostname.
+      extraLabels = zghLabels;
       extraEnvironment = {
         TMPDIR = zghTmp attr;
         ACTIONS_RUNNER_HOOK_JOB_STARTED = "${zghJobStarted attr}";
