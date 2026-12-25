@@ -1268,6 +1268,7 @@ Targets `vimmish-fold', `hideshow', `ts-fold' and `outline' folds."
 (add-hook! 'doom-first-file-hook
   (defun +envrc-global-mode-safe-h ()
     "Enable `envrc-global-mode' without blocking inside its buffer loop."
+    (require 'envrc)
     (let ((envrc-async t))
       (envrc-global-mode +1))
     ;; older envrc (before the async rewrite) has no `envrc--maybe-wait' and
