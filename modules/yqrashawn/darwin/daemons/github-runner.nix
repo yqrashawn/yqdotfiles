@@ -4,6 +4,19 @@ let
   homeDir = "/Users/${config.user.name}";
   hostname = config.networking.hostName;
 
+  # holybasil is someone's personal Mac: its jobs must not reach the main
+  # user's home, so its runners run as `_github-runner`, a hidden account the
+  # nix-darwin module makes when user and group are null. It is in none of
+  # staff, admin and wheel, and is no nix trusted-user. Every other host runs
+  # them as the main user.
+  ownAccount = hostname == "holybasil";
+  runnerUser = "_github-runner";
+  # Shared by the host's runners, as the main user's home is elsewhere: ~/.m2 and
+  # the job caches stay here between jobs.
+  runnerHome = if ownAccount then "/var/lib/github-runner-home" else homeDir;
+  tokenDir =
+    if ownAccount then "/var/lib/github-runner-tokens" else "${homeDir}/.config/github-runner";
+
   # Self-hosted GitHub Actions runners for 0gfoundation repos, named
   # <host>-<attr> (e.g. mini-zgh, studio-cchp-1).
   #
@@ -18,15 +31,24 @@ let
   #     -q .token | tr -d '\n' > ~/.config/github-runner/<repo>.token
   # One token registers any number of runners within its hour, so every runner
   # of a repo shares that repo's token file.
+  #
+  # holybasil's runners read theirs as `_github-runner`, from
+  # /var/lib/github-runner-tokens/<repo>.token, root:_github-runner 0640.
+  # Activation makes that account and folder, so switch first: the runners fail
+  # and retry every 30 s until the token is there. Then pipe the command above
+  # to `ssh holy 'umask 077; cat > ~/<repo>.token'` instead, and on holybasil:
+  #   sudo install -o root -g _github-runner -m 0640 ~/<repo>.token \
+  #     /var/lib/github-runner-tokens/<repo>.token && rm ~/<repo>.token
   mkRunner = repo: {
     enable = true;
     url = "https://github.com/0gfoundation/${repo}";
-    tokenFile = "${homeDir}/.config/github-runner/${repo}.token";
+    tokenFile = "${tokenDir}/${repo}.token";
     extraLabels = [ hostname ];
     replace = true;
-    # Run as the main user, like buildkite-agent, so jobs get the user env.
-    user = config.user.name;
-    extraEnvironment.HOME = homeDir;
+    # Run as the main user, like buildkite-agent, so jobs get the user env;
+    # null has the module make and use `_github-runner`.
+    user = if ownAccount then null else config.user.name;
+    extraEnvironment.HOME = runnerHome;
     # GitHub refuses outdated runners ("v2.330.0 is deprecated and cannot
     # receive messages"); the main nixpkgs pin lags, so take it from small.
     # small has no x86_64-darwin (nixpkgs 26.11 dropped it): mbpi takes 26.05's.
@@ -48,10 +70,10 @@ let
 
   # zgh runners per host: zgh's CI is 7 jobs, so two on mbp, one on mini.
   # studio takes none: its 32 GB swapped out with a zgh JVM next to the mydeck
-  # agents. mbpi (Intel, 64 GB, otherwise idle) takes three. The first runner
-  # keeps its old name (<host>-zgh) so it needs no re-registration; the rest
-  # are <host>-zgh-<i>.
-  zghCount = { mini = 1; mbp = 2; mbpi = 3; }.${hostname} or 0;
+  # agents. mbpi (Intel, 64 GB, otherwise idle) takes three, and so does
+  # holybasil (M1 Max, 32 GB). The first runner keeps its old name (<host>-zgh)
+  # so it needs no re-registration; the rest are <host>-zgh-<i>.
+  zghCount = { mini = 1; mbp = 2; mbpi = 3; holybasil = 3; }.${hostname} or 0;
   zghAttrs = map (i: if i == 1 then "zgh" else "zgh-${toString i}") (lib.range 1 zghCount);
 
   # zgh's CI runs every step as `nix develop -c …`. nix develop's rc makes a
@@ -106,14 +128,13 @@ in
 {
   services.github-runners = runners;
 
-  # User and system profiles provide the job tools, same as buildkite-agent.
+  # User and system profiles provide the job tools, same as buildkite-agent; on
+  # holybasil the system profile alone, not the main user's.
   launchd.daemons = lib.mapAttrs'
     (attr: _: lib.nameValuePair "github-runner-${attr}" {
       path = lib.mkMerge [
-        [
-          "/etc/profiles/per-user/${config.user.name}/bin"
-          "/run/current-system/sw/bin"
-        ]
+        (lib.optional (!ownAccount) "/etc/profiles/per-user/${config.user.name}/bin"
+          ++ [ "/run/current-system/sw/bin" ])
         # buildkite-agent also keeps the inherited $PATH, and with it the macOS
         # base tools; this list replaces PATH outright, so name them. Without
         # /bin a job has no ps, and zgh's process tests read ps. Last, so
@@ -131,4 +152,19 @@ in
         (lib.mkBefore "/bin/mkdir -p -m 700 ${zghTmp attr}");
     })
     runners;
+
+  # The JVM and babashka take ~ from the account record, not from $HOME, so the
+  # account's home must be the same folder (the module's is /var/lib/github-runners,
+  # which root owns: no ~/.m2 could be made there). nix-darwin cannot change it
+  # once the account exists.
+  users.users = lib.mkIf ownAccount {
+    ${runnerUser}.home = lib.mkForce runnerHome;
+  };
+
+  # After the account is made and before the daemons load, like the module's own
+  # folders.
+  system.activationScripts.launchd.text = lib.mkIf ownAccount (lib.mkBefore ''
+    /usr/bin/install -d -o ${runnerUser} -g ${runnerUser} -m 0700 ${runnerHome}
+    /usr/bin/install -d -o root -g ${runnerUser} -m 0750 ${tokenDir}
+  '');
 }
