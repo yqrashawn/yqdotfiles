@@ -10,8 +10,7 @@
 (def flakes-skip-auto-updates
   #{:emacs-overlay
     :nixpkgs
-    :nixpkgs-unstable
-    :emacs-custom-src})
+    :nixpkgs-unstable})
 
 (def dir
   (if (System/getenv "CI")
