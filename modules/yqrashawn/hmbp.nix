@@ -1,5 +1,8 @@
 { config, lib, pkgs, ... }: {
-  imports = [ ./darwin/daemons/tailscale.nix ];
+  imports = [
+    ./darwin/daemons/tailscale.nix
+    ./darwin/daemons/github-runner.nix
+  ];
 
   # matches the flake config name, so $HOST does too
   networking.hostName = "holybasil";
