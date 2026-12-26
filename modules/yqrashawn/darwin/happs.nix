@@ -29,7 +29,6 @@
       # "adguard@nightly"
       "adguard"
       # "stats"
-      "zoom"
       # "fleet"
       # "cursor"
       # "microsoft-edge@dev"
