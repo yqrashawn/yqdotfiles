@@ -35,10 +35,12 @@ let
   # holybasil's runners read theirs as `_github-runner`, from
   # /var/lib/github-runner-tokens/<repo>.token, root:_github-runner 0640.
   # Activation makes that account and folder, so switch first: the runners fail
-  # and retry every 30 s until the token is there. Then pipe the command above
-  # to `ssh holy 'umask 077; cat > ~/<repo>.token'` instead, and on holybasil:
-  #   sudo install -o root -g _github-runner -m 0640 ~/<repo>.token \
-  #     /var/lib/github-runner-tokens/<repo>.token && rm ~/<repo>.token
+  # and stay stopped until the token appears. Then pipe the command above to
+  # `ssh holy 'umask 077; cat > ~/<repo>.token'` instead, and on holybasil
+  # (mv, so that the watched file appears whole and readable):
+  #   cd / && t=/var/lib/github-runner-tokens/<repo>.token
+  #   sudo install -o root -g _github-runner -m 0640 ~/<repo>.token $t.new &&
+  #     sudo mv $t.new $t && rm ~/<repo>.token
   mkRunner = repo: {
     enable = true;
     url = "https://github.com/0gfoundation/${repo}";
