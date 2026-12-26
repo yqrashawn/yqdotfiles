@@ -32,16 +32,17 @@ let
   # One token registers any number of runners within its hour, so every runner
   # of a repo shares that repo's token file.
   #
-  # holybasil's jobs run as the account that reads the token, so there the
-  # job-started hook deletes the token before a runner's first step, and nothing
+  # holybasil's jobs run as the account that reads the token, so there no runner
+  # takes a job before all have registered and the token is deleted, and nothing
   # watches the file. Activation makes the account and the token folder, so
   # switch first (the runners fail and stay stopped without a token). Then pipe
   # the command above to `ssh holy 'umask 077; cat > ~/<repo>.token'` instead,
-  # and on holybasil, with no job running:
+  # and on holybasil (pkill ends the runners and anything a job left behind):
+  #   sudo pkill -9 -u _github-runner
   #   sudo install -o _github-runner -g _github-runner -m 0400 ~/<repo>.token \
   #     /var/lib/github-runner-tokens/<repo>.token && rm ~/<repo>.token
   #   for a in <repo> <repo>-2 <repo>-3; do
-  #     sudo launchctl kickstart -k system/org.nixos.github-runner-$a; done
+  #     sudo launchctl kickstart system/org.nixos.github-runner-$a; done
   mkRunner = repo: {
     enable = true;
     url = "https://github.com/0gfoundation/${repo}";
@@ -91,23 +92,34 @@ let
   # caps a socket path at 104 bytes. The runner picks a hook's shell by its
   # extension and refuses a path not ending in .sh/.ps1/.js.
   zghTmp = attr: "/private/tmp/ghr-${attr}";
-  # The other runners may still be registering with the same token: wait for them,
-  # but never let a step run while the token is there.
-  dropToken = ''
-    token=${tokenDir}/zgh.token
-    if [ -e "$token" ]; then
-      for _ in {1..60}; do
-        missing=
-        for a in ${toString zghAttrs}; do
-          [ -f "/var/lib/github-runners/${hostname}-$a/.runner" ] || missing=1
-        done
-        [ -z "$missing" ] && break
-        /bin/sleep 2
-      done
-      /bin/rm -f "$token"
-      if [ -e "$token" ]; then echo "cannot delete $token" >&2; exit 1; fi
-    fi
-  '';
+  # The module's start script registers, then runs Runner.Listener, which takes
+  # jobs. This package's Runner.Listener first waits for every runner to be
+  # registered and deletes the token; else it does not start.
+  tokenGate = runner: lib.makeOverridable ({ nodeRuntimes }:
+    let bin = "${runner.override { inherit nodeRuntimes; }}/bin"; in
+    pkgs.symlinkJoin {
+      name = "github-runner-token-gate";
+      paths = [
+        (pkgs.writeShellScriptBin "config.sh" ''exec ${bin}/config.sh "$@"'')
+        (pkgs.writeShellScriptBin "Runner.Listener" ''
+          token=${tokenDir}/zgh.token
+          if [ -e "$token" ]; then
+            for _ in {1..60}; do
+              missing=
+              for a in ${toString zghAttrs}; do
+                [ -f "/var/lib/github-runners/${hostname}-$a/.runner" ] || missing="$missing $a"
+              done
+              [ -z "$missing" ] && break
+              /bin/sleep 2
+            done
+            /bin/rm -f "$token"
+            if [ -e "$token" ]; then echo "cannot delete $token: not starting" >&2; exit 1; fi
+            if [ -n "$missing" ]; then echo "not registered:$missing: not starting" >&2; exit 1; fi
+          fi
+          exec ${bin}/Runner.Listener "$@"
+        '')
+      ];
+    }) { nodeRuntimes = [ "node24" ]; };
   # Runs as the runner account, so it sees what a job would, ACLs included.
   checkHome = ''
     if [ -r ${homeDir} ] || [ -x ${homeDir} ]; then
@@ -130,7 +142,7 @@ let
       -exec /bin/rm -rf {} + 2>/dev/null
     # periodic's clean-tmps may have removed an idle one
     /bin/mkdir -p -m 700 "$tmp"
-    ${lib.optionalString ownAccount dropToken}exit 0
+    exit 0
   '';
   # CI jobs that can also run on Linux ask for these labels instead of a
   # hostname; zgh-test marks the Apple-silicon hosts. The module passes labels
@@ -147,6 +159,8 @@ let
         TMPDIR = zghTmp attr;
         ACTIONS_RUNNER_HOOK_JOB_STARTED = "${zghJobStarted attr}";
       };
+    } // lib.optionalAttrs ownAccount {
+      package = tokenGate (mkRunner "zgh").package;
     }))
     zghAttrs);
 
