@@ -33,16 +33,19 @@ let
   # of a repo shares that repo's token file.
   #
   # holybasil's jobs run as the account that reads the token, so there no runner
-  # takes a job before all have registered and the token is deleted, and nothing
-  # watches the file. Activation makes the account and the token folder, so
-  # switch first (the runners fail and stay stopped without a token). Then pipe
-  # the command above to `ssh holy 'umask 077; cat > ~/<repo>.token'` instead,
-  # and on holybasil (pkill ends the runners and anything a job left behind):
+  # takes a job while the token exists, and nothing watches the file. Activation
+  # makes the account and the token folder, so switch first (the runners fail and
+  # stay stopped without a token). Then pipe the command above to
+  # `ssh holy 'umask 077; cat > ~/<repo>.token'` instead, and on holybasil, in
+  # bash or zsh (unloaded, no runner can start before the token is there; pkill
+  # ends anything a job left behind):
+  #   for a in <repo> <repo>-2 <repo>-3; do
+  #     sudo launchctl bootout system/org.nixos.github-runner-$a; done
   #   sudo pkill -9 -u _github-runner
   #   sudo install -o _github-runner -g _github-runner -m 0400 ~/<repo>.token \
   #     /var/lib/github-runner-tokens/<repo>.token && rm ~/<repo>.token
   #   for a in <repo> <repo>-2 <repo>-3; do
-  #     sudo launchctl kickstart system/org.nixos.github-runner-$a; done
+  #     sudo launchctl bootstrap system /Library/LaunchDaemons/org.nixos.github-runner-$a.plist; done
   mkRunner = repo: {
     enable = true;
     url = "https://github.com/0gfoundation/${repo}";
