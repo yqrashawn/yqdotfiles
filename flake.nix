@@ -31,10 +31,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     emacs-overlay.url = "github:nix-community/emacs-overlay";
-    emacs-custom-src = {
-      url = "github:emacs-mirror/emacs/emacs-30.2";
-      flake = false;
-    };
     gws = {
       url = "github:googleworkspace/cli";
       inputs.nixpkgs.follows = "nixpkgs";

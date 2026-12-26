@@ -25,15 +25,16 @@ in
     )
     inputs.emacs-overlay.overlays.default
     (final: prev: {
-      emacs30-overlay =
-        (prev.emacs-git.override {
+      emacs31-overlay =
+        # take the recipe from the main nixpkgs input: mbpi's nixpkgs 26.05 has no emacs31
+        ((prev.callPackage "${inputs.nixpkgs}/pkgs/applications/editors/emacs" { }).emacs31.override {
           # headless hosts (mbpi) build a terminal-only Emacs: Cocoa NS/xwidgets sources fail to compile on nixpkgs 26.05 x86_64-darwin
           withNS = !config.my.headless;
           noGui = config.my.headless;
           withSQLite3 = true;
           withWebP = true;
           withImageMagick = !config.my.headless; # asserts withX || withNS
-          # withXwidgets = true;
+          withXwidgets = !config.my.headless;
           # withNativeCompilation = false;
           withNativeCompilation = true;
           withTreeSitter = true;
@@ -41,17 +42,9 @@ in
           withCsrc = true;
         }).overrideAttrs
           (old: {
-            name = "emacs30";
-            version = "30.2-${inputs.emacs-custom-src.shortRev}";
-            src = inputs.emacs-custom-src;
+            name = "emacs31";
             patches = old.patches ++ [ ];
-            # tree-sitter 0.27 removed ts_language_version (now ts_language_abi_version)
-            postPatch = (old.postPatch or "") + ''
-              substituteInPlace src/treesit.c \
-                --replace-fail "ts_language_version (" "ts_language_abi_version ("
-            '';
             buildInputs = old.buildInputs ++ [ ];
-            configureFlags = old.configureFlags ++ lib.optional (!config.my.headless) "--with-xwidgets";
             # withMacport = true;
             # macportVersion = "master";
             # webkitgtk = true;

@@ -18,7 +18,7 @@ let
     # flyctl
   ];
   emacs = pkgs.callPackage ./emacs {
-    emacs = pkgs.emacs30-overlay;
+    emacs = pkgs.emacs31-overlay;
     inherit inputs;
   };
 in

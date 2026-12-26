@@ -6,7 +6,7 @@
 }:
 
 pkgs.emacsWithPackagesFromUsePackage {
-  package = pkgs.emacs30-overlay;
+  package = pkgs.emacs31-overlay;
   config = "./empty.el";
   defaultInitFile = false;
   extraEmacsPackages =

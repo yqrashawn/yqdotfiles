@@ -699,23 +699,6 @@
         "type": "github"
       }
     },
-    "emacs-custom-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1755162243,
-        "narHash": "sha256-3Lfb3HqdlXqSnwJfxe7npa4GGR9djldy8bKRpkQCdSA=",
-        "owner": "emacs-mirror",
-        "repo": "emacs",
-        "rev": "636f166cfc86aa90d63f592fd99f3fdd9ef95ebd",
-        "type": "github"
-      },
-      "original": {
-        "owner": "emacs-mirror",
-        "ref": "emacs-30.2",
-        "repo": "emacs",
-        "type": "github"
-      }
-    },
     "emacs-lsp-booster": {
       "inputs": {
         "nixpkgs": "nixpkgs_3"
@@ -1307,7 +1290,6 @@
         "darwin-intel": "darwin-intel",
         "darwin-intel-darwin": "darwin-intel-darwin",
         "devshell": "devshell_2",
-        "emacs-custom-src": "emacs-custom-src",
         "emacs-lsp-booster": "emacs-lsp-booster",
         "emacs-overlay": "emacs-overlay",
         "flake-utils": "flake-utils_2",
