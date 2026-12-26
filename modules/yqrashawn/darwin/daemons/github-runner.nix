@@ -32,15 +32,16 @@ let
   # One token registers any number of runners within its hour, so every runner
   # of a repo shares that repo's token file.
   #
-  # holybasil's runners read theirs as `_github-runner`, from
-  # /var/lib/github-runner-tokens/<repo>.token, root:_github-runner 0640.
-  # Activation makes that account and folder, so switch first: the runners fail
-  # and stay stopped until the token appears. Then pipe the command above to
-  # `ssh holy 'umask 077; cat > ~/<repo>.token'` instead, and on holybasil
-  # (mv, so that the watched file appears whole and readable):
-  #   cd / && t=/var/lib/github-runner-tokens/<repo>.token
-  #   sudo install -o root -g _github-runner -m 0640 ~/<repo>.token $t.new &&
-  #     sudo mv $t.new $t && rm ~/<repo>.token
+  # holybasil's jobs run as the account that reads the token, so there the
+  # job-started hook deletes the token before a runner's first step, and nothing
+  # watches the file. Activation makes the account and the token folder, so
+  # switch first (the runners fail and stay stopped without a token). Then pipe
+  # the command above to `ssh holy 'umask 077; cat > ~/<repo>.token'` instead,
+  # and on holybasil, with no job running:
+  #   sudo install -o _github-runner -g _github-runner -m 0400 ~/<repo>.token \
+  #     /var/lib/github-runner-tokens/<repo>.token && rm ~/<repo>.token
+  #   for a in <repo> <repo>-2 <repo>-3; do
+  #     sudo launchctl kickstart -k system/org.nixos.github-runner-$a; done
   mkRunner = repo: {
     enable = true;
     url = "https://github.com/0gfoundation/${repo}";
@@ -90,6 +91,30 @@ let
   # caps a socket path at 104 bytes. The runner picks a hook's shell by its
   # extension and refuses a path not ending in .sh/.ps1/.js.
   zghTmp = attr: "/private/tmp/ghr-${attr}";
+  # The other runners may still be registering with the same token: wait for them,
+  # but never let a step run while the token is there.
+  dropToken = ''
+    token=${tokenDir}/zgh.token
+    if [ -e "$token" ]; then
+      for _ in {1..60}; do
+        missing=
+        for a in ${toString zghAttrs}; do
+          [ -f "/var/lib/github-runners/${hostname}-$a/.runner" ] || missing=1
+        done
+        [ -z "$missing" ] && break
+        /bin/sleep 2
+      done
+      /bin/rm -f "$token"
+      if [ -e "$token" ]; then echo "cannot delete $token" >&2; exit 1; fi
+    fi
+  '';
+  # Runs as the runner account, so it sees what a job would, ACLs included.
+  checkHome = ''
+    if [ -r ${homeDir} ] || [ -x ${homeDir} ]; then
+      echo "${homeDir} is open to $(/usr/bin/id -un): not starting" >&2
+      exit 1
+    fi
+  '';
   zghJobStarted = attr: pkgs.writeShellScript "github-runner-${attr}-job-started.sh" ''
     # The runner runs this as `bash -e <script>`, and a hook that exits
     # non-zero fails the job before its first step. Cleanup is best effort:
@@ -105,7 +130,7 @@ let
       -exec /bin/rm -rf {} + 2>/dev/null
     # periodic's clean-tmps may have removed an idle one
     /bin/mkdir -p -m 700 "$tmp"
-    exit 0
+    ${lib.optionalString ownAccount dropToken}exit 0
   '';
   # CI jobs that can also run on Linux ask for these labels instead of a
   # hostname; zgh-test marks the Apple-silicon hosts. The module passes labels
@@ -151,7 +176,13 @@ in
       ];
       # The runner's own TMPDIR must exist before Runner.Listener starts.
       script = lib.mkIf (lib.elem attr zghAttrs)
-        (lib.mkBefore "/bin/mkdir -p -m 700 ${zghTmp attr}");
+        (lib.mkBefore (lib.optionalString ownAccount checkHome
+          + "/bin/mkdir -p -m 700 ${zghTmp attr}"));
+      # The module watches the token too, and deleting it must not touch a job.
+      serviceConfig.WatchPaths = lib.mkIf ownAccount (lib.mkForce [
+        "/etc/resolv.conf"
+        "/Library/Preferences/SystemConfiguration/NetworkInterfaces.plist"
+      ]);
     })
     runners;
 
@@ -167,6 +198,6 @@ in
   # folders.
   system.activationScripts.launchd.text = lib.mkIf ownAccount (lib.mkBefore ''
     /usr/bin/install -d -o ${runnerUser} -g ${runnerUser} -m 0700 ${runnerHome}
-    /usr/bin/install -d -o root -g ${runnerUser} -m 0750 ${tokenDir}
+    /usr/bin/install -d -o ${runnerUser} -g ${runnerUser} -m 0700 ${tokenDir}
   '');
 }
