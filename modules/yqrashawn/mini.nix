@@ -7,6 +7,10 @@
 {
   networking.hostName = "mini";
 
+  # App Nap throttles Surge, the LAN gateway, once Screen Sharing disconnects.
+  # Nothing on this always-on host should be napped. Apps read it at launch.
+  system.defaults.CustomUserPreferences.NSGlobalDomain.NSAppSleepDisabled = true;
+
   imports = [
     ./darwin/daemons/tailscale.nix
     ./darwin/daemons/kill-bootpd.nix
