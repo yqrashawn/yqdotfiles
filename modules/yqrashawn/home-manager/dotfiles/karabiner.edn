@@ -81,20 +81,20 @@
   :zed-windmove-mode     {:key :q :condi [:zed :!comma-mode :!period-mode]}
   :emacs-windresize-mode {:key :c :condi :emacs-windmove-mode}
   :emacs-bufmove-mode    {:key :f :condi :emacs-windmove-mode}
-  :period-mode           {:key     :period
-                          :afterup {:set ["period-comma-mode" 0]}
-                          :condi   [:!emacs-s-mode :!tmux-windmove-mode :!kitty-windmove-mode
-                                    :!k2-mode]}
-  :comma-mode            {:key   :comma
-                          :condi [:!emacs-s-mode :!tmux-windmove-mode :!kitty-windmove-mode]}
   :tmux-windmove-mode    {:key :q :condi [:Terminals :!comma-mode :!period-mode]}
   :kitty-windmove-mode   {:key :q :condi [:kitty :!comma-mode :!period-mode]}
   :kitty-windresize-mode {:key :c :condi :kitty-windmove-mode}
   :warp-windmove-mode    {:key :q :condi [:Warp :!comma-mode :!period-mode]}
   :tmux-windresize-mode  {:key :c :condi :tmux-windmove-mode}
-  :k2-mode               {:key :2 :condi [:!tab-mode :!tmux-windmove-mode :!kitty-windmove-mode]}}
+  :k2-mode               {:key :2 :condi [:!tab-mode :!tmux-windmove-mode :!kitty-windmove-mode]}
+  :period-mode           {:key     :period
+                          :afterup {:set ["period-comma-mode" 0]}
+                          :condi   [:!emacs-s-mode :!tmux-windmove-mode :!kitty-windmove-mode
+                                    :!k2-mode]}}
  :simlayers
- {:test-mode             {:key :9}
+ {:comma-mode            {:key   :comma
+                          :condi [:!emacs-s-mode :!tmux-windmove-mode :!kitty-windmove-mode]}
+  :test-mode             {:key :9}
   :contexts-f-mode       {:key :f :condi :!Games}
   :emacs-m-mode          {:key :m :condi :Emacs-and-Terminals}
   :emacs-v-mode          {:key :v :condi :Emacs-and-Terminals}
