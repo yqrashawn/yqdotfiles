@@ -6,7 +6,8 @@
  ;; If there is more than one, they won't work right.
  '(ai-code-onboarding-seen t t)
  '(safe-local-variable-values
-    '((cider-clojure-cli-aliases . ":dev:test")
+    '((cider-clojure-cli-aliases . ":dev:test:repl")
+       (cider-clojure-cli-aliases . ":dev:test")
        (cider-shadow-watched-builds . ":dev")
        (elisp-lint-indent-specs (if-let* . 1) (if-let . 1)
          (mcp-server-lib-test--with-server . 0)
