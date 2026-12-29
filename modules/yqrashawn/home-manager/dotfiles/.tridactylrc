@@ -197,8 +197,8 @@ unbindurl yqrashawn-own-mbp\.donkey-clownfish\.ts\.net:13331 x
 unbindurl yqrashawn-own-mbp\.donkey-clownfish\.ts\.net:13331 u
 unbindurl yqrashawn-own-mbp\.donkey-clownfish\.ts\.net:13331 d
 
-unbindurl ^https?://.*\.harnessi\.ng v
-unbindurl ^https?://.*\.harnessi\.ng V
+" unbindurl ^https?://.*\.harnessi\.ng v
+" unbindurl ^https?://.*\.harnessi\.ng V
 
 " Subconfig Settings
 seturl www.google.com followpagepatterns.next Next
